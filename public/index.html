@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tailwind.css">
-<link rel="stylesheet" href="styles.css?v=vip6">
+<link rel="stylesheet" href="styles.css?v=vip7">
 </head>
 <body class="text-white min-h-screen flex justify-center md:items-center md:p-6">
 
@@ -52,6 +52,7 @@
     <section id="view-registro" class="view">
       <h1 class="font-title text-3xl text-center mt-2">ÚNETE AL CLUB BBQ</h1>
       <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-7">Gana premios en tus visitas 1, 4, 7 y 10</p>
+      <p id="reg-ref" class="hidden text-center text-sm text-ember font-semibold -mt-3 mb-5">🎉 Te invitó un amigo con el código <span id="reg-ref-c"></span></p>
       <form id="form" class="space-y-4" novalidate>
         <input name="name"  class="field" type="text"  placeholder="Nombre completo" autocomplete="name">
         <input name="phone" class="field" type="tel"   placeholder="WhatsApp" autocomplete="tel">
@@ -118,6 +119,13 @@
           <div id="qr" class="inline-block"></div>
           <p id="c-code" class="font-title tracking-[.15em] mt-2"></p>
           <p class="text-xs text-neutral-500 mt-1">Muestra este código en caja</p>
+        </div>
+        <div id="c-ref" class="ref-box mt-5">
+          <p class="font-title text-xl text-center">INVITA A TUS AMIGOS</p>
+          <p class="text-[#A3A3A3] text-sm text-center mt-1">Comparte tu enlace con tu código de referido</p>
+          <p id="c-ref-code" class="ref-code" aria-label="Tu código de referido"></p>
+          <button id="c-share" type="button" class="btn btn-red mt-4">COMPARTIR</button>
+          <p id="c-ref-stats" class="text-center text-xs text-[#A3A3A3] mt-3"></p>
         </div>
       </div>
     </section>
@@ -473,6 +481,14 @@
               <summary><span class="acc-t"><h3>Sus calificaciones en el tiempo</h3><span class="sub">Calificación general de cada visita</span></span></summary>
               <div class="acc-body"><div class="chart-box"><canvas id="ac-hist" role="img" aria-label="Línea de la calificación general del cliente en cada visita calificada"></canvas><p class="chart-empty">Hacen falta al menos 2 calificaciones</p></div></div>
             </details>
+            <details id="ac-ref" class="panel acc">
+              <summary><span class="acc-t"><h3>Referidos</h3><span class="sub">Quién lo refirió y a quiénes ha invitado</span></span></summary>
+              <div class="acc-body">
+                <p id="ac-ref-por" class="font-semibold"></p>
+                <p id="ac-ref-s" class="text-[#A3A3A3] text-xs mt-1"></p>
+                <ul id="ac-ref-l" class="mt-3 space-y-2 text-sm"></ul>
+              </div>
+            </details>
             <details id="ac-platos" class="panel acc">
               <summary><span class="acc-t"><h3>Lo que ha comido</h3><span class="sub">Lo que marcó al calificar sus visitas</span></span></summary>
               <div class="acc-body">
@@ -553,6 +569,20 @@
   </form>
 </div>
 
+<!-- ============ ¿QUIÉN TE INVITÓ? (solo una vez, al registrarse por primera vez) ============ -->
+<div id="refq" class="fixed inset-0 z-[54] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="refq-title">
+  <form id="refq-form" class="relative w-full max-w-[450px] bg-card border border-fire rounded-t-3xl sm:rounded-3xl p-6 shadow-[0_0_40px_rgba(230,46,45,.35)]" novalidate>
+    <button id="refq-x" type="button" class="absolute top-3 right-4 text-[#A3A3A3] text-2xl leading-none p-2" aria-label="Cerrar, nadie me invitó">✕</button>
+    <h2 id="refq-title" class="font-title text-2xl text-center mt-1">¿TE INVITÓ ALGUIEN?</h2>
+    <p class="text-[#A3A3A3] text-sm text-center mt-1 mb-4">Escribe su código de referido. Si no te invitó nadie, cierra con la X.</p>
+    <div class="flex gap-2">
+      <input id="refq-input" class="field !py-3 font-mono tracking-widest uppercase" placeholder="REF-XXXXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de quien te refirió">
+      <button id="refq-ok" class="btn btn-white !w-auto px-5 !py-3" type="submit">APLICAR</button>
+    </div>
+    <p id="refq-err" class="text-fire text-sm min-h-[1.25rem] mt-2 text-center" role="alert"></p>
+  </form>
+</div>
+
 <!-- ============ CÓDIGO DE RECUPERACIÓN (se muestra una sola vez) ============ -->
 <div id="cod-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="cod-titulo">
   <div class="w-full max-w-[450px] bg-card border border-fire rounded-3xl p-6 shadow-[0_0_40px_rgba(230,46,45,.35)]">
@@ -608,6 +638,6 @@
 </div>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="app.js?v=vip6" defer></script>
+<script src="app.js?v=vip7" defer></script>
 </body>
 </html>

@@ -40,6 +40,7 @@
 .rate-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s ease,opacity .4s ease}
 .rate-more.open{grid-template-rows:1fr;opacity:1}
 #rate.show{display:flex}
+#refq.show{display:flex}
 
 /* Calificación general (solo lectura, calculada; admite estrellas parciales) */
 .gstars{position:relative;display:inline-block;line-height:0}
@@ -267,3 +268,8 @@ input[type=date]{color-scheme:dark}
 .plato-fila i{display:block;height:10px;border-radius:999px;background:#1c1c1c;position:relative;overflow:hidden}
 .plato-fila i::after{content:'';position:absolute;inset:0;width:var(--w);background:#F59E0B;border-radius:999px;transition:width .4s ease}
 .plato-fila b{text-align:right}
+
+/* ===== Referidos (tarjeta del cliente) ===== */
+.ref-box{background:#141414;border:1px solid #2f2f2f;border-radius:16px;padding:20px}
+.ref-code{margin-top:.8rem;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.35rem;letter-spacing:.18em;color:#F59E0B;background:#000;border:1.5px dashed #F59E0B;border-radius:12px;padding:.7rem .5rem;user-select:all}
+.ref-sep{height:1px;background:#2a2a2a;margin:1rem 0}

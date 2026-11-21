@@ -55,6 +55,9 @@ let clientes, movimientos, calificaciones, auditoria, credenciales;   // colecci
 
 /* ================= Utilidades ================= */
 const fmt = d => (d ? new Date(d).toLocaleString('sv-SE', { timeZone: TZ }) : ''); // 2026-11-15 14:30:00
+// Código de referido: es DISTINTO del código de la tarjeta (ese identifica al cliente en caja y no se comparte). Sin letras confusas (0/O, 1/I).
+const ALFABETO_REF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const nuevoCodigoRef = () => 'REF-' + Array.from(crypto.randomBytes(6), b => ALFABETO_REF[b % ALFABETO_REF.length]).join('');
 const nuevoId = () => 'PD-' + crypto.randomBytes(3).toString('hex').toUpperCase();
 const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const escaparRegex = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -187,11 +190,67 @@ const limTarjeta = L.limitar('tarjeta', { max: 300, ventanaMs: 60000 });        
 const limTarjetaFallos = L.limitar('tarjetaF', { max: 15, ventanaMs: M15, soloFallos: true });   // IDs inexistentes = intento de adivinar códigos
 const limCalificar = L.limitar('calificar', { max: 30, ventanaMs: M15, soloFallos: true });
 const limBuscar = L.limitar('buscar', { max: 60, ventanaMs: 60000 });
+const limReferido = L.limitar('referido', { max: 20, ventanaMs: M15, soloFallos: true });          // códigos de referido inexistentes = intento de adivinar
+const limCompartir = L.limitar('compartir', { max: 60, ventanaMs: M15 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // Comprueba el PIN de caja (lo usa la pantalla de bloqueo)
 app.post('/api/verificar-pin', soloStaff, (req, res) => res.json({ ok: true }));
+
+/* Referidos ---------------------------------------------------- */
+// Cada cliente tiene su propio código de referido (se crea al registrarse; a los que ya existían, la primera vez que abren su tarjeta).
+async function asegurarCodigoRef(c) {
+  if (c.codigo_ref) return c.codigo_ref;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const cod = nuevoCodigoRef();
+      const r = await clientes.updateOne({ _id: c._id, codigo_ref: { $exists: false } }, { $set: { codigo_ref: cod } });
+      return r.matchedCount ? cod : (await clientes.findOne({ _id: c._id }))?.codigo_ref ?? null;      // si otro se adelantó, se usa el suyo
+    } catch (e) { if (e.code !== 11000) throw e; }                    // chocó con otro código (muy raro): se reintenta
+  }
+  return null;
+}
+const primerNombre = n => String(n || '').trim().split(/\s+/)[0] || '';
+// Lo que ve el cliente en su tarjeta: su código, cuántas veces compartió, a cuántos refirió y quién lo refirió (solo el primer nombre)
+async function referenciaDe(c) {
+  const codigo = await asegurarCodigoRef(c);
+  const [n, por] = await Promise.all([
+    clientes.countDocuments({ referido_por: c._id }),
+    c.referido_por ? clientes.findOne({ _id: c.referido_por }) : null,
+  ]);
+  return { codigo, compartidos: c.compartidos || 0, referidos: n, referido_por: c.referido_por ? { nombre: primerNombre(por?.nombre) || 'un miembro' } : null,
+    preguntar: c.ref_pendiente === true && !c.referido_por };       // true solo hasta que el cliente nuevo responde o cierra la pregunta
+}
+const CODIGO_REF_OK = /^[A-Z0-9-]{4,20}$/;
+
+// Premio por referir: cuando alguien usa el código de un cliente, a ese cliente se le suma UNA visita en su tarjeta (o en su torito si ya es VIP).
+// No cuenta como visita real (no abre calificación ni entra en las estadísticas de visitas); queda en el historial como BONO_REFERIDO.
+// Si en ese momento no se puede sumar (tiene un premio sin canjear o la tarjeta completa), el bono queda guardado en `bonos_ref` y se aplica al canjear.
+async function sumarBonoDirecto(id) {
+  const v = await clientes.findOneAndUpdate({ _id: id, vip: true }, { $inc: { vip_visitas: 1 } }, { returnDocument: 'after' });
+  if (v) return v;
+  return clientes.findOneAndUpdate({ _id: id, puntos: { $lt: META }, premio_listo: { $ne: true }, vip: { $ne: true } }, [{ $set: {
+    puntos: { $add: ['$puntos', 1] },
+    premio_listo: { $in: [{ $add: ['$puntos', 1] }, P.HITOS] },
+  }}], { returnDocument: 'after' });
+}
+async function bonoPorReferir(quienId, referido) {
+  const c = await sumarBonoDirecto(quienId);
+  if (c) return registrar(c, 'BONO_REFERIDO', `+1 visita por referir a ${referido.nombre} (${referido._id})${c.premio_listo ? ` · Premio listo: ${P.premioPendiente(c).nombre}` : ''}`);
+  const q = await clientes.findOneAndUpdate({ _id: quienId }, { $inc: { bonos_ref: 1 } }, { returnDocument: 'after' });
+  if (q) await registrar(q, 'BONO_REFERIDO', `Visita por referir a ${referido.nombre} (${referido._id}) guardada: se suma al canjear su premio`);
+}
+async function aplicarBonosPendientes(c) {
+  for (let i = c.bonos_ref || 0; i > 0; i--) {
+    const d = await sumarBonoDirecto(c._id);
+    if (!d) break;                                                   // volvió a quedar un premio por canjear: el resto espera
+    await clientes.updateOne({ _id: c._id }, { $inc: { bonos_ref: -1 } });
+    await registrar(d, 'BONO_REFERIDO', `+1 visita guardada por referir${d.premio_listo ? ` · Premio listo: ${P.premioPendiente(d).nombre}` : ''}`);
+    c = d;
+  }
+  return (await clientes.findOne({ _id: c._id })) ?? c;
+}
 
 /* 1) Registro ------------------------------------------------ */
 app.post('/api/registro', limRegistro, limRegistro409, ah(async (req, res) => {
@@ -210,17 +269,23 @@ app.post('/api/registro', limRegistro, limRegistro409, ah(async (req, res) => {
   const nac = parseNacimiento(b.fecha_nacimiento);
   if (!nac.ok) return fallo(res, 400, 'Escribe una fecha de nacimiento válida.');
 
+  // Referido: si llegó por el enlace de un amigo, queda guardado quién lo refirió. Un código que no existe no impide registrarse.
+  const refIn = String(b.ref || '').trim().toUpperCase();
+  const quien = CODIGO_REF_OK.test(refIn) ? await clientes.findOne({ codigo_ref: refIn }) : null;
+
   const base = {
     nombre, nombre_norm: sinTildes(nombre), acepta_notificaciones: acepta,
     ...sensibles({ whatsapp, correo, nacimiento: nac.valor, nombre_norm: sinTildes(nombre) }),
     acepta_terminos: true, fecha_aceptacion_terminos: new Date(),
     puntos: 0, premio_listo: false, canjes: 0, fecha_registro: new Date(), ultima_visita: null,
+    compartidos: 0, ...(quien ? { referido_por: quien._id, fecha_referido: new Date(), referido_via: 'link' } : { ref_pendiente: true }),   // sin código por enlace: se le preguntará UNA vez en su tarjeta
   };
   for (let i = 0; i < 5; i++) {
-    const doc = { _id: nuevoId(), ...base };
+    const doc = { _id: nuevoId(), codigo_ref: nuevoCodigoRef(), ...base };
     try {
       await clientes.insertOne(doc);               // los índices únicos impiden correo/WhatsApp repetidos
       await registrar(doc, 'REGISTRO', acepta ? 'Acepta notificaciones' : 'No acepta notificaciones');
+      if (quien) { await registrar(doc, 'REFERIDO', `Referido por ${quien.nombre} (${quien._id}) · por enlace`); await bonoPorReferir(quien._id, doc); }
       return res.status(201).json({ ok: true, cliente: completo(doc, true), qr: doc._id });
     } catch (e) {
       if (e.code !== 11000) throw e;
@@ -261,6 +326,39 @@ async function abrirCalificacion(c) {
   });
 }
 const pendienteDe = id => calificaciones.findOne({ id, estado: 'PENDIENTE', vence: { $gt: new Date() } });
+
+/* 1b) Referidos: compartir y poner el código de quien te refirió (cliente) */
+// Cada toque en «Compartir» se cuenta (también queda en el historial como COMPARTIR).
+app.post('/api/compartir', limCompartir, ah(async (req, res) => {
+  const c = await clientes.findOneAndUpdate({ _id: idDe(req) }, { $inc: { compartidos: 1 } }, { returnDocument: 'after' });
+  if (!c) return fallo(res, 404, 'Cliente no encontrado.');
+  await registrar(c, 'COMPARTIR', `Veces que ha compartido: ${c.compartidos}`);
+  res.json({ ok: true, compartidos: c.compartidos });
+}));
+// Pone el código de quien lo refirió. Solo se puede una vez, no vale el propio y no se puede referir entre dos (A→B y B→A).
+app.post('/api/referido', limReferido, ah(async (req, res) => {
+  const id = idDe(req), codigo = String(req.body?.codigo || '').trim().toUpperCase();
+  if (!CODIGO_REF_OK.test(codigo)) return fallo(res, 400, 'Escribe un código válido, como REF-ABC123.');
+  const yo = await clientes.findOne({ _id: id });
+  if (!yo) return fallo(res, 404, 'Cliente no encontrado.');
+  if (yo.referido_por || yo.ref_pendiente !== true) return fallo(res, 409, 'Ya tienes registrado quién te refirió.');
+  const quien = await clientes.findOne({ codigo_ref: codigo });
+  if (!quien) return fallo(res, 404, 'No encontramos ese código. Revisa que esté bien escrito.');
+  if (quien._id === id) return fallo(res, 400, 'No puedes usar tu propio código.');
+  if (quien.referido_por === id) return fallo(res, 409, 'Esa persona llegó por tu referido, no puede ser al revés.');
+  const c = await clientes.findOneAndUpdate({ _id: id, referido_por: { $exists: false }, ref_pendiente: true },        // atómico: solo si aún no tenía referido
+    { $set: { referido_por: quien._id, fecha_referido: new Date(), referido_via: 'codigo' }, $unset: { ref_pendiente: '' } }, { returnDocument: 'after' });
+  if (!c) return fallo(res, 409, 'Ya tienes registrado quién te refirió.');
+  await registrar(c, 'REFERIDO', `Referido por ${quien.nombre} (${quien._id}) · por código`);
+  await bonoPorReferir(quien._id, c);                                // quien lo refirió gana una visita
+  res.json({ ok: true, ref: await referenciaDe(c) });
+}));
+// «No me invitó nadie» / cerró la pregunta: no vuelve a aparecer
+app.post('/api/referido/omitir', limCompartir, ah(async (req, res) => {
+  const c = await clientes.findOneAndUpdate({ _id: idDe(req) }, { $unset: { ref_pendiente: '' } }, { returnDocument: 'after' });
+  if (!c) return fallo(res, 404, 'Cliente no encontrado.');
+  res.json({ ok: true, ref: await referenciaDe(c) });
+}));
 
 /* 2) Sumar visita (caja) ------------------------------------- */
 app.post('/api/sumar-punto', soloStaff, ah(async (req, res) => {
@@ -320,6 +418,7 @@ app.post('/api/canjear-premio', soloStaff, ah(async (req, res) => {
     return ex ? fallo(res, 409, `Este cliente no tiene ningún premio listo (lleva ${ex.puntos} de ${META} visitas).`) : fallo(res, 404, 'Cliente no encontrado.');
   }
   await registrar(c, 'CANJE', `Premio entregado: ${premio.nombre}${c.vip ? ' · Pasa a VIP Gold' : ''}`);
+  if (c.bonos_ref > 0) c = await aplicarBonosPendientes(c);          // visitas por referir que estaban esperando
   res.json({ ok: true, cliente: completo(c), premio: premio.nombre, vip_nuevo: !!c.vip });
 }));
 
@@ -399,11 +498,20 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
     { header: 'Acepta notificaciones', key: 'acepta', width: 22 }, { header: 'Puntos', key: 'puntos', width: 9 },
     { header: 'Premio listo', key: 'premio', width: 13 }, { header: 'Canjes', key: 'canjes', width: 9 },
     { header: 'VIP Gold', key: 'vip', width: 10 }, { header: 'Visitas VIP', key: 'vipv', width: 11 },
+    { header: 'Código de referido', key: 'cref', width: 17 }, { header: 'Veces que compartió', key: 'comp', width: 19 },
+    { header: 'Referido por (ID)', key: 'rid', width: 17 }, { header: 'Referido por (nombre)', key: 'rnom', width: 26 }, { header: 'Personas que refirió', key: 'nref', width: 19 },
     { header: 'Fecha registro', key: 'registro', width: 20 }, { header: 'Última visita', key: 'visita', width: 20 },
   ]);
-  for (const raw of await clientes.find().sort({ fecha_registro: 1 }).toArray()) {
+  const todos = await clientes.find().sort({ fecha_registro: 1 }).toArray();
+  const nombreDe = new Map(todos.map(x => [x._id, x.nombre]));
+  const nRefirio = new Map();
+  for (const x of todos) if (x.referido_por) nRefirio.set(x.referido_por, (nRefirio.get(x.referido_por) || 0) + 1);
+  const nomXl = n => (n == null ? '(cliente eliminado)' : completoXl ? n : maskNombre(n));
+  for (const raw of todos) {
     const c = abrir(raw);
     wc.addRow({
+      cref: c.codigo_ref || '', comp: c.compartidos || 0, nref: nRefirio.get(c._id) || 0,
+      rid: c.referido_por ? idExcel(c.referido_por, completoXl) : '', rnom: c.referido_por ? nomXl(nombreDe.get(c.referido_por)) : '',
       id: idExcel(c._id, completoXl), nombre: completoXl ? c.nombre : maskNombre(c.nombre),
       whatsapp: completoXl ? c.whatsapp : maskWhats(c.whatsapp), correo: completoXl ? c.correo : maskCorreo(c.correo),
       nacimiento: completoXl ? (c.fecha_nacimiento || '') : maskNac(c.fecha_nacimiento),
@@ -412,6 +520,17 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
       registro: fmt(c.fecha_registro), visita: fmt(c.ultima_visita),
     });
   }
+  // Hoja de referidos: quién refirió a quién (una fila por persona referida)
+  const wr = hoja(wb, 'Referidos', [
+    { header: 'Fecha', key: 'fecha', width: 20 }, { header: 'Quién refirió (ID)', key: 'aid', width: 18 }, { header: 'Quién refirió (nombre)', key: 'anom', width: 28 },
+    { header: 'Referido (ID)', key: 'bid', width: 16 }, { header: 'Referido (nombre)', key: 'bnom', width: 28 }, { header: 'Cómo', key: 'via', width: 12 },
+  ]);
+  for (const x of todos.filter(y => y.referido_por).sort((a, b) => new Date(a.fecha_referido || a.fecha_registro) - new Date(b.fecha_referido || b.fecha_registro)))
+    wr.addRow({
+      fecha: fmt(x.fecha_referido || x.fecha_registro), aid: idExcel(x.referido_por, completoXl), anom: nomXl(nombreDe.get(x.referido_por)),
+      bid: idExcel(x._id, completoXl), bnom: nomXl(x.nombre), via: x.referido_via === 'link' ? 'Enlace' : 'Código',
+    });
+
   const wm = hoja(wb, 'Movimientos', [
     { header: 'Fecha', key: 'fecha', width: 20 }, { header: 'ID', key: 'id', width: 15 },
     { header: 'Nombre', key: 'nombre', width: 28 }, { header: 'Movimiento', key: 'tipo', width: 14 },
@@ -503,7 +622,7 @@ app.get('/api/cliente/:id', limTarjeta, limTarjetaFallos, ah(async (req, res) =>
   let esStaff = false;
   if (pin) { if (!(await comprobar(req, res, pin, ['caja', 'admin']))) return; esStaff = true; }
   const pend = await pendienteDe(c._id);
-  res.json({ ok: true, cliente: { ...(esStaff ? completo(c) : publico(c)), calificacion_pendiente: !!pend, calificacion_vence: pend?.vence ?? null } });
+  res.json({ ok: true, cliente: { ...(esStaff ? completo(c) : publico(c)), calificacion_pendiente: !!pend, calificacion_vence: pend?.vence ?? null, ref: await referenciaDe(c) } });
 }));
 
 // Caja: buscar por código, correo, WhatsApp o nombre
@@ -732,6 +851,15 @@ app.get('/api/admin/cliente/:id', soloAdmin, ah(async (req, res) => {
       ...E.resumenCalificaciones(cals), sin_calificar: sinCalificar,
       serie: cals.filter(k => typeof k.general === 'number').map(k => ({ fecha: k.fecha, general: k.general })).reverse().slice(-30),   // de la más antigua a la más reciente
     },
+    referidos: await (async () => {                                 // quién lo refirió, a quiénes refirió y cuántas veces compartió
+      const lista = await clientes.find({ referido_por: id }).sort({ fecha_referido: 1 }).toArray();
+      const por = c.referido_por ? await clientes.findOne({ _id: c.referido_por }) : null;
+      return {
+        codigo: c.codigo_ref ?? null, compartidos: c.compartidos || 0,
+        por: c.referido_por ? { id: c.referido_por, nombre: por?.nombre ?? '(cliente eliminado)', fecha: c.fecha_referido ?? null, via: c.referido_via ?? null } : null,
+        lista: lista.map(x => ({ id: x._id, nombre: x.nombre, fecha: x.fecha_referido ?? null, via: x.referido_via ?? null })),
+      };
+    })(),
     comidas: cals.filter(k => k.estado === 'CALIFICADA' && Array.isArray(k.comio) && k.comio.length).map(k => ({ fecha: k.fecha, comio: k.comio })),   // lo que ha comido en cada visita (la más reciente primero)
     global: { general: g.general, servicio: g.servicio, comida: g.comida, lugar: g.lugar, n: g.n },
     habitos: E.habitosCliente(fv, fc),                              // ritmo, estado, día y hora favoritos, visitas por mes
@@ -857,6 +985,8 @@ const mongo = new MongoClient(MONGODB_URI);
   await clientes.createIndex({ correo_h: 1 }, { unique: true, partialFilterExpression: { correo_h: { $type: 'string' } } });
   await clientes.createIndex({ whatsapp_h: 1 }, { unique: true, partialFilterExpression: { whatsapp_h: { $type: 'string' } } });
   await clientes.createIndex({ rec_h: 1 });
+  await clientes.createIndex({ codigo_ref: 1 }, { unique: true, partialFilterExpression: { codigo_ref: { $type: 'string' } } });   // código de referido
+  await clientes.createIndex({ referido_por: 1 });               // quiénes refirió cada cliente
   await clientes.createIndex({ nombre_norm: 1 });
   await clientes.createIndex({ fecha_registro: 1 });            // panel admin: nuevos por periodo y primer registro
   await clientes.createIndex({ ultima_visita: 1 });             // panel admin: clientes que llevan días sin venir

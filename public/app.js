@@ -34,6 +34,19 @@ const Me = {
   set(id) { try { localStorage.setItem('pd_me', id); } catch {} },
   clear() { try { localStorage.removeItem('pd_me'); } catch {} }
 };
+/* ================= Referidos: enlace que se comparte y código que llega en él (?ref=REF-XXXXXX) ================= */
+const LINK_WEB = 'https://puta-delicia.onrender.com';
+const Ref = {
+  get() { try { return localStorage.getItem('pd_ref') || ''; } catch { return ''; } },
+  set(c) { try { localStorage.setItem('pd_ref', c); } catch {} },
+  clear() { try { localStorage.removeItem('pd_ref'); } catch {} },
+};
+(() => {                                                          // si llegó por el enlace de un amigo, se recuerda el código hasta que se registre o lo use
+  try {
+    const c = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase();
+    if (/^[A-Z0-9-]{4,20}$/.test(c)) Ref.set(c);
+  } catch {}
+})();
 let pin = sessionStorage.getItem('pd_pin') || '', staffId = null, qrFor = null, poll = null;
 
 /* ================= Navegación ================= */
@@ -90,6 +103,7 @@ function vipTexto(vip) {
 }
 
 /* ================= Registro ================= */
+if (Ref.get()) { $('#reg-ref-c').textContent = Ref.get(); $('#reg-ref').classList.remove('hidden'); }
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, d = new FormData(f), err = $('#form-error'), btn = f.querySelector('[type=submit]');
@@ -98,11 +112,11 @@ $('#form').addEventListener('submit', async e => {
   btn.disabled = true;
   const r = await api('/api/registro', { method: 'POST', body: {
     nombre: d.get('name'), whatsapp: d.get('phone'), correo: d.get('email'), fecha_nacimiento: d.get('birth'),
-    acepta_terminos: f.terms.checked, acepta_notificaciones: f.consent.checked
+    acepta_terminos: f.terms.checked, acepta_notificaciones: f.consent.checked, ref: Ref.get() || undefined
   }});
   btn.disabled = false;
   if (!r.ok) return err.textContent = r.error || 'No se pudo completar el registro.';
-  Me.set(r.cliente.id); f.reset();
+  Me.set(r.cliente.id); refCerrado = false; Ref.clear(); $('#reg-ref').classList.add('hidden'); f.reset();
   toast('¡Bienvenido al Club BBQ!'); tab('tarjeta');
 });
 
@@ -139,6 +153,7 @@ async function renderCard() {
   $('#c-reward').classList.toggle('hidden', !c.premio_listo);
   if (c.premio_listo) $('#c-reward').textContent = c.premio ? c.premio.aviso : '¡Tu cortesía está lista! Muéstrala en caja.';
   Rate.sync(c);
+  pintarRef(c.ref);
   $('#c-code').textContent = c.id;
   if (qrFor !== c.id) {
     const q = $('#qr'); q.innerHTML = '';
@@ -147,6 +162,46 @@ async function renderCard() {
     qrFor = c.id;
   }
 }
+
+/* ================= Referidos en la tarjeta ================= */
+let refCerrado = false;                                           // ya respondió o cerró la pregunta en esta sesión (el servidor lo recuerda para siempre)
+function pintarRef(r) {
+  if (!r) return $('#c-ref').classList.add('hidden');
+  $('#c-ref').classList.remove('hidden');
+  $('#c-ref-code').textContent = r.codigo || '';
+  $('#c-share').disabled = !r.codigo;
+  const veces = r.compartidos || 0, n = r.referidos || 0;
+  $('#c-ref-stats').textContent = `${n === 1 ? '1 persona se unió con tu código' : `${n} personas se unieron con tu código`} · lo has compartido ${veces === 1 ? '1 vez' : `${veces} veces`}`;
+  // La pregunta «¿te invitó alguien?» sale una sola vez, solo a quien se registra por primera vez, y se cierra al responder o con la X
+  if (r.preguntar && !refCerrado) { $('#refq').classList.add('show'); }
+  else $('#refq').classList.remove('show');
+}
+$('#c-share').onclick = async () => {
+  const id = Me.get(), codigo = $('#c-ref-code').textContent; if (!id || !codigo) return;
+  const url = `${LINK_WEB}/?ref=${encodeURIComponent(codigo)}`;
+  const texto = `Únete al Club BBQ de Puta Delicia 🍖 y gana premios en tus visitas. Usa mi código de referido: ${codigo}`;
+  api('/api/compartir', { method: 'POST', body: { id } }).then(r => {          // cada toque se cuenta, aunque luego cancele
+    if (r.ok) $('#c-ref-stats').textContent = $('#c-ref-stats').textContent.replace(/lo has compartido .*/, `lo has compartido ${r.compartidos === 1 ? '1 vez' : `${r.compartidos} veces`}`);
+  });
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Puta Delicia BBQ', text: texto, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${texto}\n${url}`); toast('Enlace copiado. ¡Pégalo en WhatsApp!'); }
+  catch { window.prompt('Copia y comparte este enlace:', `${texto} ${url}`); }
+};
+function cerrarRefq() { refCerrado = true; $('#refq').classList.remove('show'); $('#refq-input').value = ''; $('#refq-err').textContent = ''; }
+$('#refq-x').onclick = () => { const id = Me.get(); cerrarRefq(); api('/api/referido/omitir', { method: 'POST', body: { id } }); };   // «nadie me invitó»
+$('#refq-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = Me.get(), codigo = $('#refq-input').value.trim().toUpperCase(), err = $('#refq-err'), btn = $('#refq-ok');
+  err.textContent = '';
+  if (!codigo) return err.textContent = 'Escribe el código de quien te invitó.';
+  btn.disabled = true;
+  const r = await api('/api/referido', { method: 'POST', body: { id, codigo } });
+  btn.disabled = false;
+  if (!r.ok) return err.textContent = r.error || 'No se pudo aplicar el código.';
+  cerrarRefq(); pintarRef(r.ref); toast('¡Código aplicado!');
+});
 
 /* ================= Calificación (aparece cuando caja suma una visita) ================= */
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.3 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>';
@@ -937,6 +992,12 @@ const Admin = (() => {
       { label: 'Este cliente', data: CAMPOS.map(([key]) => k[key] ?? 0), backgroundColor: FIRE },
       ...(g.n ? [{ label: 'Todos los clientes', data: CAMPOS.map(([key]) => g[key] ?? 0), backgroundColor: '#525252' }] : []),
     ], { y: { max: 5, ticks: { stepSize: 1, precision: 0 } } }), !k.n);
+
+    // Referidos: quién lo refirió, a quiénes refirió y cuántas veces compartió
+    const rf = r.referidos || {}, lista = rf.lista || [], via = v => (v === 'link' ? 'por enlace' : v === 'codigo' ? 'por código' : '');
+    $('#ac-ref-por').textContent = rf.por ? `Lo refirió ${rf.por.nombre} (${rf.por.id})${via(rf.por.via) ? ' ' + via(rf.por.via) : ''}` : 'No llegó referido por nadie.';
+    $('#ac-ref-s').textContent = `Código ${rf.codigo || '–'} · ha compartido ${plural(rf.compartidos || 0, 'vez', 'veces')} · ha referido a ${plural(lista.length, 'persona', 'personas')}.`;
+    $('#ac-ref-l').innerHTML = lista.map(m => `<li class="flex items-baseline justify-between gap-3"><span>${esc(m.nombre)} <small class="text-[#A3A3A3]">${esc(m.id)}</small></span><span class="text-[#A3A3A3] text-right">${m.fecha ? fFechaHora(m.fecha) : ''}</span></li>`).join('');
 
     // Lo que ha comido: cuántas veces cada plato, el favorito y lo de cada visita (solo si marcó alguno)
     const comidas = r.comidas || [], cuenta = k.platos || {}, tot = PLATOS.reduce((t, [p]) => t + (cuenta[p] || 0), 0), mx = Math.max(1, ...PLATOS.map(([p]) => cuenta[p] || 0));
