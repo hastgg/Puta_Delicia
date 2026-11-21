@@ -221,7 +221,7 @@ test('ficha: tarjeta, historial (visitas y canjes, lo último primero), cumplea�
   assert.equal(r.historial.length, 5);
   assert.deepEqual(r.historial.map(x => x.tipo), ['CANJE', 'VISITA', 'VISITA', 'VISITA', 'VISITA']);   // el canje es del mismo día que la última visita, pero más tarde
   assert.ok(r.historial.every((x, i, a) => !i || new Date(a[i - 1].fecha) >= new Date(x.fecha)));       // de la más reciente a la más antigua
-  assert.equal(r.tarjeta.meta, 8);
+  assert.equal(r.tarjeta.meta, 10);
   assert.equal(r.tarjeta.actual, 0);                                     // las 4 visitas quedan antes del canje: tarjeta nueva en cero
   assert.equal(r.tarjeta.listo, false);
 });

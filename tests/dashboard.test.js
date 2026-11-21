@@ -52,11 +52,11 @@ test.after(() => { srv?.closeAllConnections?.(); srv?.close(); });
 async function sembrar() {
   const cl = compartida.collection('clientes'), mv = compartida.collection('movimientos'), ca = compartida.collection('calificaciones');
   const cliente = (id, nombre, puntos, ultima, registro) => cl.insertOne({ _id: id, nombre, puntos, premio_listo: false, canjes: 0, ultima_visita: ultima, fecha_registro: registro });
-  await cliente('PD-AAAAAA', 'Ana',  7, bogota(dia(0), '00:00'), bogota(dia(1)));      // a una visita del premio; registrada ayer
-  await cliente('PD-BBBBBB', 'Beto', 7, bogota(dia(3)),          bogota(dia(3)));      // a una visita del premio; registrado hace 3 días
+  await cliente('PD-AAAAAA', 'Ana',  9, bogota(dia(0), '00:00'), bogota(dia(1)));      // a una visita del premio (9 de 10); registrada ayer
+  await cliente('PD-BBBBBB', 'Beto', 9, bogota(dia(3)),          bogota(dia(3)));      // a una visita del premio; registrado hace 3 días
   await cliente('PD-CCCCCC', 'Cata', 2, bogota(dia(45)),         bogota(dia(60)));     // inactiva
   await cliente('PD-DDDDDD', 'Dani', 0, null,                    bogota(dia(8)));      // nunca ha venido: NO es «inactivo»
-  await cliente('PD-EEEEEE', 'Eli',  3, bogota(dia(30), '23:59'), bogota(dia(60)));    // 30 días de calendario: justo inactivo
+  await cliente('PD-EEEEEE', 'Eli',  5, bogota(dia(30), '23:59'), bogota(dia(60)));    // 30 días de calendario: justo inactivo
   await cliente('PD-FFFFFF', 'Fer',  1, bogota(dia(29), '00:00'), bogota(dia(60)));    // 29 días: todavía NO es inactivo
 
   const v = (id, f) => mv.insertOne({ tipo: 'VISITA', id, fecha: f });
@@ -145,9 +145,9 @@ test('calificaciones: solo cuentan las enviadas; la pendiente no resta, la venci
 test('A quién escribirle: a una visita del premio e inactivos (con su borde de 30 días)', async () => {
   const { accion } = await dashboard('7d');
   assert.equal(accion.dias_inactivo, 30);
-  assert.equal(accion.meta, 8);
+  assert.equal(accion.meta, 10);
 
-  // 7 de 8 puntos: primero el que más lleva esperando su visita
+  // 9 de 10 puntos: primero el que más lleva esperando su visita
   assert.equal(accion.cerca.total, 2);
   assert.deepEqual(accion.cerca.lista.map(c => [c.id, c.dias]), [['PD-BBBBBB', 3], ['PD-AAAAAA', 0]]);
 

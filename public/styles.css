@@ -15,6 +15,11 @@
   .view{display:none}.view.active{display:block;animation:fade .35s ease}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .stamp{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;transition:all .3s}
+  /* Tarjeta de 10 casillas: 5 + 5. Las de premio (visitas 1, 4, 7 y 10) llevan el toro en dorado */
+  .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
+  .stamps-sm{gap:.45rem}
+  .stamp.premio{border:2px dashed #F59E0B;color:#F59E0B}
+  .stamp.premio.on{background:#F59E0B;border-color:#F59E0B;color:#000;box-shadow:0 0 16px rgba(245,158,11,.5)}
   :focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   /* Tipografías de marca: botones en Bebas Neue, botón de entrada en Rye */
@@ -226,3 +231,39 @@ input[type=date]{color-scheme:dark}
 .btn-wa:hover{filter:brightness(1.08)}
 .btn-wa.off{opacity:.35;pointer-events:none}
 .panel textarea.field{resize:vertical;min-height:84px;font-size:.9rem;line-height:1.4}
+
+/* ===== VIP Gold: la tarjeta se vuelve dorada y el torito crece con cada visita ===== */
+.vip-gold{
+  background:linear-gradient(145deg,#2a1e06 0%,#14100a 45%,#2d2108 100%)!important;
+  border-color:#F5C451!important;
+  box-shadow:0 0 30px rgba(245,196,81,.38),inset 0 0 0 1px rgba(255,226,140,.18)!important;
+}
+.vip-gold #c-label,.vip-gold #c-progress{color:#F5C451}
+.vip-gold #c-name{color:#FFE9A8}
+.vip-gold #c-reward{color:#F5C451}
+.vip-toro{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.vip-toro-caja{width:100%;display:flex;align-items:flex-end;justify-content:center;color:#F5C451;filter:drop-shadow(0 0 14px rgba(245,196,81,.55))}
+.vip-toro-caja svg{display:block;height:auto;max-width:100%;overflow:visible;transition:width .9s cubic-bezier(.34,1.56,.64,1);animation:toro-respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.vip-toro-sm .vip-toro-caja{width:72%}
+.vip-etapa{font-family:'Bebas Neue',sans-serif;letter-spacing:.2em;color:#FFE9A8;font-size:1.05rem}
+@keyframes toro-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.vip-info{margin-top:.9rem;text-align:center;border-top:1px solid rgba(245,196,81,.28);padding-top:.9rem}
+.vip-desc{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;letter-spacing:.06em;color:#F5C451}
+.vip-sub{color:#d9c78f;font-size:.7rem;letter-spacing:.22em;margin-top:.25rem}
+.vip-sig{color:#A3A3A3;font-size:.78rem;margin-top:.6rem}
+.vip-staff{display:flex;flex-direction:column;gap:.1rem;margin-bottom:1rem;text-align:center;border:1px solid #F5C451;border-radius:12px;padding:.6rem;background:rgba(245,196,81,.08)}
+.vip-staff b{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:.14em;color:#F5C451;font-weight:400;line-height:1}
+.vip-staff span{color:#FFE9A8;font-weight:700;font-size:.95rem}
+.vip-toro-caja svg:not(.sin-sombrero){aspect-ratio:216/88.7}
+.vip-toro-caja svg.sin-sombrero{aspect-ratio:216/66.7}
+
+/* ===== «¿Qué comiste?» (calificación) ===== */
+.platos{display:flex;flex-wrap:wrap;gap:8px}
+.plato{background:#1A1A1A;border:1.5px solid #2a2a2a;color:#d4d4d4;border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:600;transition:all .15s}
+.plato:active{transform:scale(.96)}
+.plato.on{background:#F59E0B;border-color:#F59E0B;color:#000;box-shadow:0 0 12px rgba(245,158,11,.4)}
+.platos-lista{display:grid;gap:6px}
+.plato-fila{display:grid;grid-template-columns:96px 1fr 28px;align-items:center;gap:10px;font-size:.85rem}
+.plato-fila i{display:block;height:10px;border-radius:999px;background:#1c1c1c;position:relative;overflow:hidden}
+.plato-fila i::after{content:'';position:absolute;inset:0;width:var(--w);background:#F59E0B;border-radius:999px;transition:width .4s ease}
+.plato-fila b{text-align:right}

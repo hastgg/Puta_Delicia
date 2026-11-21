@@ -1,6 +1,6 @@
 'use strict';
 /* Puta Delicia BBQ House — lógica del frontend (habla con la API del servidor) */
-const GOAL = 8, $ = s => document.querySelector(s);
+const GOAL = 10, $ = s => document.querySelector(s);
 
 /* Librerías pesadas (jsQR, Chart.js): se descargan solo cuando se necesitan, desde este mismo servidor (public/vendor) */
 const libs = {};
@@ -59,14 +59,34 @@ $('#btn-enter').onclick = () => {
 };
 tab('registro');
 
-/* ================= Sellos (8 casillas: 4 + 4) ================= */
-function stamps(v, small) {
+/* ================= Sellos (10 casillas: 5 + 5; las de premio, con el toro dorado) ================= */
+// En qué visitas hay premio (el servidor las manda; estas son por si aún no llegan). El premio en sí NO se muestra:
+// se revela con el aviso de la tarjeta cuando el cliente llega a él.
+const VISITAS_PREMIO_BASE = [{ visita: 1 }, { visita: 4 }, { visita: 7 }, { visita: 10 }];
+function stamps(v, premios) {
   const toro = `<svg viewBox="0 0 200 64.7" class="w-[84%]" aria-hidden="true"><use href="#toro"/></svg>`;
+  const hitos = new Set((premios && premios.length ? premios : VISITAS_PREMIO_BASE).map(p => p.visita));
   return Array.from({ length: GOAL }, (_, i) => {
-    const n = i + 1, gift = n === GOAL, on = v >= n, t = small ? 'text-xs' : 'text-sm';
-    if (gift) return `<div class="stamp ${t} text-center leading-tight ${on ? 'bg-ember text-black shadow-[0_0_16px_rgba(245,158,11,.5)]' : 'border-2 border-dashed border-ember text-ember'}">CORTESÍA</div>`;
+    const n = i + 1, on = v >= n;
+    if (hitos.has(n)) return `<div class="stamp premio${on ? ' on' : ''}" role="img" aria-label="Visita ${n}: premio sorpresa${on ? ' (alcanzada)' : ''}">${toro}</div>`;
     return `<div class="stamp ${on ? 'bg-fire text-white shadow-[0_0_14px_rgba(230,46,45,.5)]' : 'border-2 border-dashed border-[#444] text-[#4a4a4a]'}">${toro}</div>`;
   }).join('');
+}
+
+/* ================= VIP Gold: el torito que crece con cada visita ================= */
+// El servidor manda `vip` = { descuento, visitas, etapa, escala (0..1) }. El torito mide (escala × 100)% del espacio disponible.
+const SIGUIENTE_ETAPA = [{ desde: 5, nombre: 'Novillo' }, { desde: 12, nombre: 'Toro' }, { desde: 25, nombre: 'El Putas de Putas' }];   // igual que lib/premios.js (solo para el texto «te faltan…»)
+function toroVip(vip, chico) {
+  const pct = Math.round(vip.escala * 100);
+  return `<div class="vip-toro${chico ? ' vip-toro-sm' : ''}" role="img" aria-label="${vip.etapa}: ${vip.visitas} visitas VIP">
+    <div class="vip-toro-caja">${vip.sombrero
+      ? `<svg viewBox="0 0 216 88.7" style="width:${pct}%" aria-hidden="true"><use href="#toro-vip"/></svg>`          // el último nivel lleva sombrero vaquero
+      : `<svg viewBox="-8 -1 216 66.7" class="sin-sombrero" style="width:${pct}%" aria-hidden="true"><use href="#toro" x="0" y="0" width="200" height="64.7"/></svg>`}</div>
+    <p class="vip-etapa">${vip.etapa.toUpperCase()}</p></div>`;
+}
+function vipTexto(vip) {
+  const sig = SIGUIENTE_ETAPA.find(e => e.desde > vip.visitas);
+  return sig ? `${sig.desde - vip.visitas === 1 ? 'Te falta 1 visita' : `Te faltan ${sig.desde - vip.visitas} visitas`} para ser ${sig.nombre}` : '¡Llegaste a lo más alto! Sigue creciendo con cada visita';
 }
 
 /* ================= Registro ================= */
@@ -108,9 +128,16 @@ async function renderCard() {
   const c = r.cliente;
   vacio.classList.add('hidden'); cont.classList.remove('hidden');
   $('#c-name').textContent = c.nombre;
-  $('#c-progress').textContent = `${c.puntos} / ${GOAL} VISITAS`;
-  $('#c-stamps').innerHTML = stamps(c.puntos);
+  const vip = c.vip;
+  $('#c-card').classList.toggle('vip-gold', !!vip);
+  $('#c-label').textContent = vip ? 'MIEMBRO VIP GOLD' : 'MIEMBRO VIP';
+  $('#c-progress').textContent = vip ? `${vip.visitas} ${vip.visitas === 1 ? 'VISITA' : 'VISITAS'} VIP` : `${c.puntos} / ${GOAL} VISITAS`;
+  $('#c-stamps').innerHTML = vip ? toroVip(vip) : stamps(c.puntos, c.premios);
+  $('#c-stamps').classList.toggle('stamps', !vip);
+  $('#c-vip').classList.toggle('hidden', !vip);
+  if (vip) { $('#c-vip-desc').textContent = `${vip.descuento}% DE DESCUENTO`; $('#c-vip-sig').textContent = vipTexto(vip); }
   $('#c-reward').classList.toggle('hidden', !c.premio_listo);
+  if (c.premio_listo) $('#c-reward').textContent = c.premio ? c.premio.aviso : '¡Tu cortesía está lista! Muéstrala en caja.';
   Rate.sync(c);
   $('#c-code').textContent = c.id;
   if (qrFor !== c.id) {
@@ -125,10 +152,12 @@ async function renderCard() {
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.3 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>';
 const ETIQUETAS = ['', 'Muy mala', 'Mejorable', 'Buena', 'Muy buena', '¡Excelente!'];
 const CATS = ['servicio', 'comida', 'lugar'];
+// Lo que pudo comer el cliente (igual que lib/platos.js; el servidor valida la lista)
+const PLATOS = [['brisket', 'Brisket'], ['pulled_pork', 'Pulled Pork'], ['pork_ribs', 'Pork Ribs'], ['neck_roast', 'Neck Roast']];
 // Misma ponderación que el servidor (el servidor es quien manda; esto es solo la vista previa)
 const PESOS = { servicio: 1, comida: 1, lugar: 1 };
 const Rate = {
-  vals: {}, id: null, descartada: false,
+  vals: {}, comio: new Set(), id: null, descartada: false,
   // Crea 5 estrellas dentro de `box`; llama a onPick(n) al elegir. Se puede cambiar de opinión.
   build(box, onPick) {
     box.innerHTML = '';
@@ -158,7 +187,8 @@ const Rate = {
     $('#rate-send').disabled = !g;
   },
   reset() {
-    this.vals = {};
+    this.vals = {}; this.comio = new Set();
+    $('#rate-platos').innerHTML = PLATOS.map(([k, n]) => `<button type="button" class="plato" data-k="${k}" aria-pressed="false">${n}</button>`).join('');
     $('#rate-comment').value = ''; $('#rate-count').textContent = '0'; $('#rate-error').textContent = '';
     for (const id of ['#rate-general .gstars-base', '#rate-general-fill']) $(id).innerHTML = STAR.repeat(5);
     this.pintarGeneral();
@@ -184,12 +214,18 @@ const Rate = {
 };
 $('#rate-skip').onclick = () => { Rate.descartada = true; Rate.close(); $('#c-rate').classList.remove('hidden'); };
 $('#c-rate').onclick = () => { Rate.descartada = false; $('#c-rate').classList.add('hidden'); Rate.open(); };
+$('#rate-platos').onclick = e => {
+  const b = e.target.closest('.plato'); if (!b) return;
+  const k = b.dataset.k, on = !Rate.comio.has(k);
+  on ? Rate.comio.add(k) : Rate.comio.delete(k);
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+};
 $('#rate-comment').oninput = e => { $('#rate-count').textContent = e.target.value.length; };
 $('#rate-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (Rate.general() === null) return $('#rate-error').textContent = 'Califica servicio, comida y lugar.';
   const btn = $('#rate-send'), err = $('#rate-error'); btn.disabled = true; err.textContent = '';
-  const r = await api('/api/calificar', { method: 'POST', body: { id: Me.get(), servicio: Rate.vals.servicio, comida: Rate.vals.comida, lugar: Rate.vals.lugar, comentario: $('#rate-comment').value } });
+  const r = await api('/api/calificar', { method: 'POST', body: { id: Me.get(), servicio: Rate.vals.servicio, comida: Rate.vals.comida, lugar: Rate.vals.lugar, comio: [...Rate.comio], comentario: $('#rate-comment').value } });
   if (!r.ok && r.status !== 409) { btn.disabled = false; return err.textContent = r.error || 'No se pudo enviar. Intenta de nuevo.'; }
   Rate.close(); $('#c-rate').classList.add('hidden'); Rate.descartada = false;
   toast(r.ok ? '¡Gracias por tu opinión!' : r.error);
@@ -221,10 +257,17 @@ function pintarStaff(c) {
   staffId = c.id;
   $('#s-name').textContent = c.nombre;
   $('#s-contact').textContent = `${c.id} · ${c.whatsapp} · ${c.correo}`;
-  $('#s-visits').textContent = c.puntos;
-  $('#s-stamps').innerHTML = stamps(c.puntos, true);
-  $('#s-add').disabled = c.puntos >= GOAL;
+  const vip = c.vip;
+  $('#s-panel').classList.toggle('vip-gold', !!vip);
+  $('#s-visits').textContent = vip ? vip.visitas : c.puntos;
+  $('#s-count').classList.toggle('hidden', !!vip);
+  $('#s-vip').classList.toggle('hidden', !vip);
+  if (vip) $('#s-vip-desc').textContent = `Aplicar ${vip.descuento}% de descuento en la cuenta`;
+  $('#s-stamps').innerHTML = vip ? toroVip(vip, true) : stamps(c.puntos, c.premios);
+  $('#s-stamps').classList.toggle('stamps', !vip); $('#s-stamps').classList.toggle('stamps-sm', !vip);
+  $('#s-add').disabled = (c.puntos >= GOAL && !vip) || !!c.premio_listo;      // con un premio sin entregar, primero se canjea (el VIP siempre puede sumar)
   $('#s-redeem').disabled = !c.premio_listo;
+  $('#s-redeem').textContent = vip ? 'VIP GOLD · SIN CANJES' : c.premio_listo ? `CANJEAR ${(c.premio ? c.premio.corto : 'PREMIO').toUpperCase()}` : 'CANJEAR PREMIO';
 }
 async function cargarStaff(id) {
   const r = await api('/api/cliente/' + encodeURIComponent(id), { pin });
@@ -324,8 +367,8 @@ async function accion(ruta, mensaje) {
   if (!r.ok) { toast(r.error || 'No se pudo completar la acción'); return cargarStaff(staffId); }
   pintarStaff(r.cliente); toast(mensaje(r));
 }
-$('#s-add').onclick = () => accion('/api/sumar-punto', r => r.premio_listo ? '¡Cortesía desbloqueada!' : 'Visita sumada');
-$('#s-redeem').onclick = () => accion('/api/canjear-premio', () => 'Cortesía canjeada. Tarjeta reiniciada');
+$('#s-add').onclick = () => accion('/api/sumar-punto', r => r.cliente.vip ? `VIP Gold: aplica ${r.cliente.vip.descuento}% de descuento · ${r.cliente.vip.etapa}` : r.premio_listo ? `¡Premio desbloqueado: ${r.cliente.premio ? r.cliente.premio.nombre : 'cortesía'}!` : 'Visita sumada');
+$('#s-redeem').onclick = () => accion('/api/canjear-premio', r => (r.vip_nuevo ? `Premio canjeado. ¡Ahora es VIP Gold! (${r.cliente.vip.descuento}% de por vida)` : 'Premio canjeado'));
 
 $('#s-delete').onclick = async () => {
   if (!staffId) return;
@@ -618,7 +661,7 @@ const Admin = (() => {
       $(sel).innerHTML = g.lista.length ? g.lista.map(c => filaAccion(c, detalle(c))).join('') : `<p class="vacio">${vacio}</p>`;
       $(sel + '-n').textContent = g.total;
     };
-    $('#x-cerca-t').textContent = `A una visita de la cortesía (${a.meta - 1}/${a.meta})`;
+    $('#x-cerca-t').textContent = 'A una visita de su siguiente premio';
     $('#x-inact-t').textContent = `Sin venir hace ${a.dias_inactivo} días o más`;
     lista('#x-cerca', a.cerca, c => 'última: ' + hace(c.dias), 'Nadie está a una visita del premio ahora mismo.');
     lista('#x-inact', a.inactivos, c => hace(c.dias), 'Nadie lleva tanto tiempo sin venir. 🎉');
@@ -697,6 +740,9 @@ const Admin = (() => {
     tortaEstrellas('ch-cal-pie')(c.dist.general, c.n);
     $('#c-medias').innerHTML = CAMPOS.map(([k, nombre, col]) =>
       `<div class="avg" style="--w:${(c[k] || 0) / 5 * 100}%;--c:${col}"><span>${nombre}</span><b>${num(c[k])}</b><i></i></div>`).join('');
+    const totP = PLATOS.reduce((t, [k]) => t + (c.platos?.[k] || 0), 0), maxP = Math.max(1, ...PLATOS.map(([k]) => c.platos?.[k] || 0));
+    $('#c-platos').innerHTML = totP ? PLATOS.map(([k, n]) => `<div class="plato-fila"><span>${n}</span><i style="--w:${(c.platos?.[k] || 0) / maxP * 100}%"></i><b>${c.platos?.[k] || 0}</b></div>`).join('')
+      : '<p class="text-[#6b6b6b] text-sm">Aún nadie ha dicho qué comió en este periodo.</p>';
     dibujar('ch-cal-bar', barras(ETQ_ESTRELLAS, CAMPOS.map(([k, nombre, col]) => ({ label: nombre, data: c.dist[k], backgroundColor: col }))), !c.n);
     actualizado();
   }
@@ -760,8 +806,10 @@ const Admin = (() => {
     const nom = c.nombre.trim().split(/\s+/)[0];
     if (cumple && cumple.dias === 0) return `¡Feliz cumpleaños, ${nom}! 🎉 En ${MARCA} queremos celebrarlo contigo. ¡Te esperamos!`;
     if (cumple && cumple.dias <= 7) return `¡Hola ${nom}! Se acerca tu cumpleaños 🎂 y en ${MARCA} queremos celebrarlo contigo. ¡Te esperamos!`;
-    if (c.premio_listo || tj.listo) return `¡Hola ${nom}! Ya completaste tu tarjeta de ${MARCA} 🎉 Tienes una cortesía lista para canjear. ¡Te esperamos!`;
-    if ((c.meta || GOAL) - c.puntos === 1) return `¡Hola ${nom}! Te falta solo 1 visita para tu cortesía en ${MARCA} 🍖 ¿Cuándo te esperamos?`;
+    if (c.vip) return `¡Hola ${nom}! Gracias por ser VIP Gold en ${MARCA} 🐂 Recuerda tu ${c.vip.descuento}% de descuento en cada visita. ¡Te esperamos!`;
+    if (c.premio_listo || tj.listo) return `¡Hola ${nom}! Tienes un premio listo para canjear en ${MARCA} 🎉${c.premio ? ` (${c.premio.nombre})` : ''} ¡Te esperamos!`;
+    const sig = (c.premios || []).find(p => p.visita > c.puntos);
+    if (sig && sig.visita - c.puntos === 1) return `¡Hola ${nom}! Te falta solo 1 visita para tu ${sig.corto.toLowerCase()} en ${MARCA} 🍖 ¿Cuándo te esperamos?`;
     if (hb.estado === 'enfriando' || hb.estado === 'inactivo') return `¡Hola ${nom}! Te extrañamos en ${MARCA} 🍖 Te esperamos pronto.`;
     return `¡Hola ${nom}! Gracias por visitarnos en ${MARCA} 🍖`;
   }
@@ -790,15 +838,15 @@ const Admin = (() => {
     const canjes = Math.max(c.canjes || 0, r.canjes.length);
     $('#ac-can').textContent = canjes;
     $('#ac-can-s').textContent = r.canjes.length ? `Último: ${fFecha(r.canjes[0])}` : 'Aún no ha canjeado';
-    $('#ac-tar').innerHTML = `${c.puntos}<em>/ ${GOAL}</em>`;
+    $('#ac-tar').innerHTML = c.vip ? 'VIP<em>Gold</em>' : `${c.puntos}<em>/ ${GOAL}</em>`;
     $('#ac-cal').innerHTML = k.general == null ? '–' : `${num(k.general)}<em>★</em>`;
     $('#ac-cal-s').textContent = (k.n ? plural(k.n, 'calificación', 'calificaciones') : 'sin calificaciones') + (k.sin_calificar ? ` · ${k.sin_calificar} sin calificar` : '');
     // De 10 en 10, igual que el historial
     const pintarCanjes = pag => {
       const paginas = Math.max(1, Math.ceil(r.canjes.length / 10));
       pag = Math.min(Math.max(pag, 1), paginas);
-      $('#ac-canjes').innerHTML = r.canjes.slice((pag - 1) * 10, pag * 10).map(f => `<li class="flex items-baseline justify-between gap-3"><span>Cortesía canjeada</span><span class="text-[#A3A3A3] text-right">${fFechaHora(f)}</span></li>`).join('')
-        || '<li class="text-[#6b6b6b]">Aún no ha canjeado ninguna cortesía.</li>';
+      $('#ac-canjes').innerHTML = r.canjes.slice((pag - 1) * 10, pag * 10).map(f => `<li class="flex items-baseline justify-between gap-3"><span>Premio canjeado</span><span class="text-[#A3A3A3] text-right">${fFechaHora(f)}</span></li>`).join('')
+        || '<li class="text-[#6b6b6b]">Aún no ha canjeado ningún premio.</li>';
       pintarPager($('#ac-canjes-p'), { pag, paginas }, pintarCanjes);
     };
     pintarCanjes(1);
@@ -819,17 +867,19 @@ const Admin = (() => {
       fila('Suele venir', hb.ritmo ? cadaDias(hb.ritmo) : '–', hb.ritmo ? '' : sinDato) +
       fila('Día favorito', hb.dia_favorito ? cap(DIAS_LARGO[hb.dia_favorito.d]) : '–', hb.dia_favorito ? `${hb.dia_favorito.n} de ${hb.visitas} visitas` : sinDato) +
       fila('Hora favorita', hb.hora_favorita ? hora12(hb.hora_favorita.h) : '–', hb.hora_favorita ? `${hb.hora_favorita.n} de ${hb.visitas} visitas` : sinDato);
-    // Su tarjeta de fidelidad: progreso, si ya tiene la cortesía lista (y desde cuándo) y cuánto tarda en llenar una
-    const tj = r.tarjeta, meta = c.meta || GOAL, pts = Math.min(c.puntos, meta), listo = c.premio_listo || c.puntos >= meta, faltan = Math.max(0, meta - c.puntos);
-    $('#ac-prog-b').style.width = `${pts / meta * 100}%`;
+    // Su tarjeta de fidelidad: progreso, si ya tiene un premio listo (y desde cuándo) y cuánto tarda en llenar una
+    const tj = r.tarjeta, meta = c.meta || GOAL, pts = Math.min(c.puntos, meta), listo = !c.vip && (c.premio_listo || c.puntos >= meta), faltan = Math.max(0, meta - c.puntos);
+    $('#ac-prog-b').style.width = `${c.vip ? 100 : pts / meta * 100}%`;
     $('#ac-prog').classList.toggle('listo', listo); $('#ac-prog').setAttribute('aria-valuemax', meta); $('#ac-prog').setAttribute('aria-valuenow', pts);
-    $('#ac-prog-t').textContent = listo
-      ? `¡Cortesía lista para canjear!${tj.listo_dias != null ? ' ' + cap(desdeDias(tj.listo_dias)) + '.' : ''}`
+    $('#ac-prog-t').textContent = c.vip
+      ? `VIP Gold: ${c.vip.descuento}% de descuento de por vida · ${plural(c.vip.visitas, 'visita VIP', 'visitas VIP')} (${c.vip.etapa})`
+      : listo
+      ? `¡Premio listo para canjear${c.premio ? ': ' + c.premio.nombre : ''}!${tj.listo_dias != null ? ' ' + cap(desdeDias(tj.listo_dias)) + '.' : ''}`
       : `${pts} de ${meta} visitas · ${faltan === 1 ? 'le falta' : 'le faltan'} ${faltan}`;
-    $('#ac-prog-s').textContent = (tj.tarjetas_completas
+    $('#ac-prog-s').textContent = c.vip ? 'Ya completó la tarjeta de sellos: no tiene más canjes.' : (tj.tarjetas_completas
       ? `${plural(tj.tarjetas_completas, 'tarjeta completada', 'tarjetas completadas')} · tarda unos ${plural(tj.promedio_dias, 'día', 'días')} en llenar una.`
       : 'Aún no ha completado ninguna tarjeta.')
-      + (!listo && hb.ritmo ? ` A su ritmo, la cortesía le llega en unos ${plural(faltan * hb.ritmo, 'día', 'días')}.` : '');
+      + (!c.vip && !listo && hb.ritmo ? ` A su ritmo, completa la tarjeta en unos ${plural(faltan * hb.ritmo, 'día', 'días')}.` : '');
 
     // Escribirle: enlace de WhatsApp (abre tu WhatsApp con el mensaje escrito; no hace falta WhatsApp Business) y aviso de si aceptó promociones
     const tel = String(c.whatsapp || '').replace(/\D/g, ''), telOk = tel.length >= 10 && tel.length <= 15;
@@ -867,7 +917,7 @@ const Admin = (() => {
     $('#ac-historial-t').textContent = `Historial · ${plural(c.visitas_totales, 'visita', 'visitas')}`;
     // De 10 en 10, con el mismo paginador de las otras listas (el servidor manda los últimos 200 movimientos)
     const filaHist = x => (x.tipo === 'CANJE'
-      ? `<li class="flex items-baseline justify-between gap-3"><b>Cortesía canjeada</b><span class="text-[#A3A3A3] text-right">${fFechaHora(x.fecha)}</span></li>`
+      ? `<li class="flex items-baseline justify-between gap-3"><b>Premio canjeado</b><span class="text-[#A3A3A3] text-right">${fFechaHora(x.fecha)}</span></li>`
       : `<li class="flex items-baseline justify-between gap-3"><span>Visita</span><span class="text-[#A3A3A3] text-right">${fFechaHora(x.fecha)}</span></li>`);
     const pintarHistorial = pag => {
       const paginas = Math.max(1, Math.ceil(r.historial.length / 10));
@@ -888,11 +938,20 @@ const Admin = (() => {
       ...(g.n ? [{ label: 'Todos los clientes', data: CAMPOS.map(([key]) => g[key] ?? 0), backgroundColor: '#525252' }] : []),
     ], { y: { max: 5, ticks: { stepSize: 1, precision: 0 } } }), !k.n);
 
+    // Lo que ha comido: cuántas veces cada plato, el favorito y lo de cada visita (solo si marcó alguno)
+    const comidas = r.comidas || [], cuenta = k.platos || {}, tot = PLATOS.reduce((t, [p]) => t + (cuenta[p] || 0), 0), mx = Math.max(1, ...PLATOS.map(([p]) => cuenta[p] || 0));
+    const nomPlato = x => (PLATOS.find(p => p[0] === x) || [0, x])[1];
+    $('#ac-platos').classList.toggle('hidden', !tot);
+    $('#ac-platos-b').innerHTML = PLATOS.map(([p, n]) => `<div class="plato-fila"><span>${n}</span><i style="--w:${(cuenta[p] || 0) / mx * 100}%"></i><b>${cuenta[p] || 0}</b></div>`).join('');
+    const fav = PLATOS.map(([p, n]) => [n, cuenta[p] || 0]).sort((x, y) => y[1] - x[1])[0];
+    $('#ac-platos-s').textContent = tot ? `Su favorito: ${fav[0]} (${plural(fav[1], 'vez', 'veces')}). Marcó lo que comió en ${plural(comidas.length, 'visita', 'visitas')}.` : '';
+    $('#ac-platos-l').innerHTML = comidas.slice(0, 10).map(m => `<li class="flex items-baseline justify-between gap-3"><span>${m.comio.map(nomPlato).join(', ')}</span><span class="text-[#A3A3A3] text-right">${fFechaHora(m.fecha)}</span></li>`).join('');
+
     // Comentarios: la sección arranca cerrada y solo se muestran si el dueño la abre
     $('#ac-com').open = false;
     const n = k.comentarios.length;
     $('#ac-com-t').textContent = n ? `Comentarios (${n})` : 'Sin comentarios';
-    $('#ac-com-l').innerHTML = k.comentarios.map(m => `<li><small>${fFechaHora(m.fecha)} · ${num(m.general)} ★ (servicio ${m.servicio} · comida ${m.comida} · lugar ${m.lugar})</small><p>${esc(m.comentario)}</p></li>`).join('');
+    $('#ac-com-l').innerHTML = k.comentarios.map(m => `<li><small>${fFechaHora(m.fecha)} · ${num(m.general)} ★ (servicio ${m.servicio} · comida ${m.comida} · lugar ${m.lugar})${(m.comio || []).length ? ' · Comió: ' + m.comio.map(x => (PLATOS.find(p => p[0] === x) || [0, x])[1]).join(', ') : ''}</small><p>${esc(m.comentario)}</p></li>`).join('');
     window.scrollTo({ top: 0 });
   }
   $('#ac-back').onclick = () => {

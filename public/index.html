@@ -9,13 +9,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tailwind.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=vip6">
 </head>
 <body class="text-white min-h-screen flex justify-center md:items-center md:p-6">
 
 <!-- Isotipo del toro (se reutiliza en los sellos) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="toro" viewBox="0 0 200 64.7"><path fill="currentColor" d="M101.6 64 98.8 64.1 97.7 63.9 96.4 63.3 95.5 62.5 93.6 59.5 91.1 56.8 90.5 55.5 90.3 54.6 90.3 52.7 90.5 49 90.3 45.7 89.7 42 89.1 39.8 87.7 36.5 85.9 34.1 83.7 31.5 82.8 30.2 81.9 28 80.7 23.3 79.7 21 78.3 18.9 76.7 17.7 75 17 73.2 16.8 70.8 17 62.7 18.4 59.7 18.6 54.9 18.6 49.4 18.1 46.1 17.3 43.7 16.4 38.5 14 25.6 7.6 20.3 5.5 17.5 4.7 14.6 4.1 9.4 3.8 7.4 3.8 5.7 4.1 3.5 4.5 1.7 5.1 0.4 5.3 0.4 4.8 2.6 3.4 7.2 1.5 11.1 0.6 14.6 0.3 19.2 0.5 24.7 1.5 28.6 2.8 39.1 7 45.2 8.8 48.5 9.2 52 9 54.4 8.6 68.2 4.9 71.3 4.5 74.3 4.5 77.8 4.7 84.6 6.6 87.2 6.9 94.6 5 96.2 4.8 97.9 4.8 100.1 5.3 102.7 4.8 105.1 4.9 111 6.6 113.2 6.9 115.2 6.6 119.8 5.4 122.8 4.7 125.5 4.5 129.4 4.5 132 4.9 134.2 5.3 146.7 8.8 148.9 9.1 152.6 9 156.5 8.4 159.6 7.5 169.8 3.4 175.5 1.5 178.1 0.8 182.7 0.4 187.5 0.4 192.6 1.5 196.1 2.8 197.8 3.7 199.4 4.8 199.3 5.2 199.1 5.3 196.3 4.6 193.4 4.1 188.6 3.8 184.3 4.3 181.6 5 177.5 6.3 174 7.8 162.8 13.4 157.4 16 154.5 17.1 151 18 144.9 18.6 141.2 18.6 136.4 18.2 129 17 126.8 16.9 124.6 17 123.7 17.3 122.9 17.7 122.2 18.2 121.3 19.2 119.8 21.8 118.9 24.1 118.1 27.5 117 30.2 115.8 31.9 112.8 35.6 111.9 37 111 38.9 110.1 42 109.5 45.4 109.4 50.5 109.5 54.9 109.1 56.2 108.3 57.5 106 60 104.1 63 102.7 63.8Z"/></symbol>
+    <!-- Toro VIP Gold: el mismo toro con sombrero vaquero encima (el sombrero queda arriba, por eso la caja es más alta) -->
+    <symbol id="toro-vip" viewBox="-8 -24 216 88.7" overflow="visible">
+      <use href="#toro" x="0" y="0" width="200" height="64.7"/>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#5b330c" stroke="#FFE9A8" stroke-width="1.1" d="M81 5 C80 -5 82 -15 89 -17 C93 -14 107 -14 111 -17 C118 -15 120 -5 119 5 Z"/>
+        <path fill="#F5C451" stroke="#FFE9A8" stroke-width=".6" d="M80.6 -1.5 C93 1 107 1 119.4 -1.5 L119.1 3.8 C107 6 93 6 80.9 3.8 Z"/>
+        <path fill="#5b330c" stroke="#FFE9A8" stroke-width="1.1" d="M58 -7 C64 3 80 8 100 8 C120 8 136 3 142 -7 C138 -1 128 2.5 118 3.5 C107 5.5 93 5.5 82 3.5 C72 2.5 62 -1 58 -7 Z"/>
+      </g>
+    </symbol>
   </svg>
 
 <!-- ============ SPLASH ============ -->
@@ -42,7 +51,7 @@
     <!-- REGISTRO -->
     <section id="view-registro" class="view">
       <h1 class="font-title text-3xl text-center mt-2">ÚNETE AL CLUB BBQ</h1>
-      <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-7">Acumula 8 visitas y la siguiente va por la casa</p>
+      <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-7">Gana premios en tus visitas 1, 4, 7 y 10</p>
       <form id="form" class="space-y-4" novalidate>
         <input name="name"  class="field" type="text"  placeholder="Nombre completo" autocomplete="name">
         <input name="phone" class="field" type="tel"   placeholder="WhatsApp" autocomplete="tel">
@@ -85,16 +94,21 @@
         <button class="block mx-auto mt-4 text-sm text-[#A3A3A3] underline" data-go="recuperar">Ya soy miembro</button>
       </div>
       <div id="card-content" class="hidden">
-        <div class="bg-card border border-fire rounded-2xl p-5 shadow-[0_0_28px_rgba(230,46,45,.35)]">
+        <div id="c-card" class="card-vip bg-card border border-fire rounded-2xl p-5 shadow-[0_0_28px_rgba(230,46,45,.35)]">
           <div class="flex justify-between items-end mb-5">
             <div>
-              <p class="text-[#A3A3A3] text-xs tracking-widest">MIEMBRO VIP</p>
+              <p id="c-label" class="text-[#A3A3A3] text-xs tracking-widest">MIEMBRO VIP</p>
               <h2 id="c-name" class="font-title text-2xl leading-tight"></h2>
             </div>
             <p id="c-progress" class="font-bold text-fire whitespace-nowrap"></p>
           </div>
-          <div id="c-stamps" class="grid grid-cols-4 gap-3"></div>
-          <p id="c-reward" class="hidden mt-4 text-center text-ember font-bold text-sm">¡Tu cortesía está lista! Muéstrala en caja.</p>
+          <div id="c-stamps" class="stamps"></div>
+          <div id="c-vip" class="hidden vip-info">
+            <p id="c-vip-desc" class="vip-desc"></p>
+            <p class="vip-sub">EN CADA VISITA · DE POR VIDA</p>
+            <p id="c-vip-sig" class="vip-sig"></p>
+          </div>
+          <p id="c-reward" class="hidden mt-4 text-center text-ember font-bold text-sm">¡Tu premio está listo! Muéstralo en caja.</p>
         </div>
         <button id="c-rate" type="button" class="hidden w-full mt-5 rounded-2xl border border-ember text-ember py-3 font-semibold text-sm text-center">
           <svg viewBox="0 0 24 24" class="inline-block w-5 h-5 mr-1 align-[-4px]" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.3 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>
@@ -134,11 +148,12 @@
         <div id="s-panel" class="hidden mt-6 bg-card border border-[#450a0a] rounded-2xl p-5">
           <h2 id="s-name" class="font-title text-2xl"></h2>
           <p id="s-contact" class="text-[#A3A3A3] text-sm mb-3"></p>
-          <p class="font-title text-4xl text-fire mb-4"><span id="s-visits" class="text-white"></span> / 8 <span class="text-sm text-[#A3A3A3] font-sans font-semibold">VISITAS</span></p>
-          <div id="s-stamps" class="grid grid-cols-4 gap-2 mb-5"></div>
+          <p id="s-count" class="font-title text-4xl text-fire mb-4"><span id="s-visits" class="text-white"></span> / 10 <span class="text-sm text-[#A3A3A3] font-sans font-semibold">VISITAS</span></p>
+          <p id="s-vip" class="hidden vip-staff"><b>VIP GOLD</b><span id="s-vip-desc"></span></p>
+          <div id="s-stamps" class="stamps stamps-sm mb-5"></div>
           <div class="space-y-3">
             <button id="s-add" class="btn btn-red !py-5 text-lg">+ SUMAR 1 VISITA</button>
-            <button id="s-redeem" class="btn btn-white !py-5 text-lg" disabled>CANJEAR CORTESÍA</button>
+            <button id="s-redeem" class="btn btn-white !py-5 text-lg" disabled>CANJEAR PREMIO</button>
           </div>
           <button id="s-delete" class="block mx-auto mt-4 text-xs text-[#A3A3A3] underline">Eliminar cliente (dueño)</button>
         </div>
@@ -298,7 +313,7 @@
                 <details class="panel acc">
                   <summary><span class="acc-t"><h3>A quién escribirle</h3><span id="x-sub" class="sub">Clientes a punto de ganar o que dejaron de venir</span></span></summary>
                   <div class="acc-body">
-                    <p class="mini"><span id="x-cerca-t">A una visita de la cortesía</span><b id="x-cerca-n"></b></p>
+                    <p class="mini"><span id="x-cerca-t">A una visita de su siguiente premio</span><b id="x-cerca-n"></b></p>
                     <div id="x-cerca" class="clist"></div>
                     <p class="mini mt-4"><span id="x-inact-t">Sin venir hace 30 días o más</span><b id="x-inact-n"></b></p>
                     <div id="x-inact" class="clist"></div>
@@ -328,6 +343,7 @@
                   <summary><span class="acc-t"><h3>Servicio, comida y lugar</h3><span class="sub">Promedio y reparto de estrellas</span></span></summary>
                   <div class="acc-body">
                     <div id="c-medias" class="grid grid-cols-3 gap-2"></div>
+                    <div class="mt-3"><p class="text-xs text-[#A3A3A3] mb-2">Lo que comieron (de quienes calificaron)</p><div id="c-platos" class="platos-lista"></div></div>
                     <div class="chart-box mt-3"><canvas id="ch-cal-bar" role="img" aria-label="Barras de calificaciones de 1 a 5 por servicio, comida y lugar"></canvas><p class="chart-empty">Nadie ha calificado en este periodo</p></div>
                   </div>
                 </details>
@@ -446,7 +462,7 @@
 
           <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
             <details class="panel acc">
-              <summary><span class="acc-t"><h3>Premios canjeados</h3><span class="sub">Fecha de cada cortesía</span></span></summary>
+              <summary><span class="acc-t"><h3>Premios canjeados</h3><span class="sub">Fecha de cada premio</span></span></summary>
               <div class="acc-body"><ul id="ac-canjes" class="space-y-2 text-sm"></ul><div id="ac-canjes-p" class="pager hidden"></div></div>
             </details>
             <details id="ac-aspecto" class="panel acc">
@@ -457,11 +473,19 @@
               <summary><span class="acc-t"><h3>Sus calificaciones en el tiempo</h3><span class="sub">Calificación general de cada visita</span></span></summary>
               <div class="acc-body"><div class="chart-box"><canvas id="ac-hist" role="img" aria-label="Línea de la calificación general del cliente en cada visita calificada"></canvas><p class="chart-empty">Hacen falta al menos 2 calificaciones</p></div></div>
             </details>
+            <details id="ac-platos" class="panel acc">
+              <summary><span class="acc-t"><h3>Lo que ha comido</h3><span class="sub">Lo que marcó al calificar sus visitas</span></span></summary>
+              <div class="acc-body">
+                <div id="ac-platos-b" class="platos-lista"></div>
+                <p id="ac-platos-s" class="text-[#A3A3A3] text-xs mt-3"></p>
+                <ul id="ac-platos-l" class="mt-3 space-y-2 text-sm"></ul>
+              </div>
+            </details>
           </div>
           <p id="ac-sincal" class="text-[#A3A3A3] text-sm mt-4 hidden">Este cliente aún no califica: cuando lo haga, aquí verás sus promedios de servicio, comida y lugar.</p>
 
           <details id="ac-historial" class="panel acc mt-4">
-            <summary><span class="acc-t"><h3 id="ac-historial-t">Historial</h3><span class="sub">Cada visita y cada cortesía canjeada, de la más reciente a la más antigua</span></span></summary>
+            <summary><span class="acc-t"><h3 id="ac-historial-t">Historial</h3><span class="sub">Cada visita y cada premio canjeado, de la más reciente a la más antigua</span></span></summary>
             <div class="acc-body"><ul id="ac-historial-l" class="space-y-2 text-sm"></ul><div id="ac-historial-p" class="pager hidden"></div><p id="ac-historial-n" class="text-xs text-[#6b6b6b] mt-2 hidden"></p></div>
           </details>
 
@@ -513,6 +537,10 @@
       <div class="rate-row"><span>Servicio</span><div class="stars" data-key="servicio" role="radiogroup" aria-label="Servicio"></div></div>
       <div class="rate-row"><span>Comida</span><div class="stars" data-key="comida" role="radiogroup" aria-label="Comida"></div></div>
       <div class="rate-row"><span>Lugar <small>(ambientación)</small></span><div class="stars" data-key="lugar" role="radiogroup" aria-label="Lugar y ambientación"></div></div>
+      <div id="rate-platos-box">
+        <p class="text-sm font-semibold mb-2">¿Qué comiste? <small class="text-[#A3A3A3] font-normal">(opcional, puedes marcar varios)</small></p>
+        <div id="rate-platos" class="platos" role="group" aria-label="Qué comiste"></div>
+      </div>
       <div>
         <textarea id="rate-comment" class="field resize-none" rows="3" maxlength="500" placeholder="Cuéntanos más (opcional)"></textarea>
         <p class="text-right text-xs text-[#6b6b6b] mt-1"><span id="rate-count">0</span>/500</p>
@@ -580,6 +608,6 @@
 </div>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=vip6" defer></script>
 </body>
 </html>

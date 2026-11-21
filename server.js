@@ -21,6 +21,8 @@ const E = require('./lib/estadisticas');
 const K = require('./lib/cripto');
 const L = require('./lib/limite');
 const C = require('./lib/credenciales');
+const P = require('./lib/premios');
+const PL = require('./lib/platos');
 
 /* ================= Configuración ================= */
 const PORT = process.env.PORT || 3000;
@@ -28,7 +30,7 @@ const PORT = process.env.PORT || 3000;
 // Estas dos variables del .env solo se usan la PRIMERA vez para sembrarlas; después puedes borrarlas del .env.
 const SEMILLA_ADMIN = process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || '';   // ADMIN_PIN = nombre antiguo
 const SEMILLA_CAJA = process.env.STAFF_PIN || '';
-const META = 8;                                           // visitas para la cortesía
+const META = P.META;                                      // visitas de la tarjeta completa; los premios y en qué visita se ganan: lib/premios.js
 const MIN_ENTRE_VISITAS = Number(process.env.MINUTOS_ENTRE_VISITAS || 0);
 const SIMULACION = process.env.SIMULACION !== 'false';
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -102,17 +104,19 @@ const maskCorreo = c => { const [u, d] = String(c || '').split('@'); return d ? 
 const maskNombre = n => String(n || '').split(' ').filter(Boolean).map(p => p[0] + '***').join(' ');   // "J*** P***"
 const maskNac = n => (n ? '****-**-**' : '');
 
-const completo = c => {
+// ocultarPremios = true cuando la respuesta va al cliente (no al personal ni al dueño): así no ve qué premio le espera en cada visita
+const completo = (c, ocultarPremios = false) => {
   const a = abrir(c);
   return {
     id: a._id, nombre: a.nombre, whatsapp: a.whatsapp, correo: a.correo,
     acepta_notificaciones: a.acepta_notificaciones, puntos: a.puntos, premio_listo: a.premio_listo,
     canjes: a.canjes, fecha_nacimiento: a.fecha_nacimiento ?? null, fecha_registro: a.fecha_registro, ultima_visita: a.ultima_visita, meta: META,
+    premio: P.premioPendiente(a), premios: ocultarPremios ? P.VISITAS_PREMIO : P.PREMIOS, vip: P.vipDe(a),
   };
 };
-const publico = c => ({ id: c._id, nombre: c.nombre, puntos: c.puntos, meta: META, premio_listo: c.premio_listo });
-const registrar = (c, tipo, detalle = '') =>
-  movimientos.insertOne({ fecha: new Date(), id: c._id, nombre: c.nombre, tipo, puntos: c.puntos, detalle });
+const publico = c => ({ id: c._id, nombre: c.nombre, puntos: c.puntos, meta: META, premio_listo: c.premio_listo, premio: P.premioPendiente(c), premios: P.VISITAS_PREMIO, vip: P.vipDe(c) });
+const registrar = (c, tipo, detalle = '', extra = {}) =>
+  movimientos.insertOne({ fecha: new Date(), id: c._id, nombre: c.nombre, tipo, puntos: c.puntos, detalle, ...extra });
 const idDe = req => String(req.body?.id || req.params?.id || '').trim().toUpperCase();
 // Bitácora de acciones delicadas (quién, cuándo, desde qué IP). Nunca debe tumbar la petición.
 const auditar = (req, accion, detalle = '') =>
@@ -217,7 +221,7 @@ app.post('/api/registro', limRegistro, limRegistro409, ah(async (req, res) => {
     try {
       await clientes.insertOne(doc);               // los índices únicos impiden correo/WhatsApp repetidos
       await registrar(doc, 'REGISTRO', acepta ? 'Acepta notificaciones' : 'No acepta notificaciones');
-      return res.status(201).json({ ok: true, cliente: completo(doc), qr: doc._id });
+      return res.status(201).json({ ok: true, cliente: completo(doc, true), qr: doc._id });
     } catch (e) {
       if (e.code !== 11000) throw e;
       const k = Object.keys(e.keyPattern || {})[0] || '';
@@ -261,39 +265,62 @@ const pendienteDe = id => calificaciones.findOne({ id, estado: 'PENDIENTE', venc
 /* 2) Sumar visita (caja) ------------------------------------- */
 app.post('/api/sumar-punto', soloStaff, ah(async (req, res) => {
   const id = idDe(req);
-  const filtro = { _id: id, puntos: { $lt: META } };
-  if (MIN_ENTRE_VISITAS)
-    filtro.$or = [{ ultima_visita: null }, { ultima_visita: { $lte: new Date(Date.now() - MIN_ENTRE_VISITAS * 60000) } }];
+  const reciente = MIN_ENTRE_VISITAS ? [{ ultima_visita: null }, { ultima_visita: { $lte: new Date(Date.now() - MIN_ENTRE_VISITAS * 60000) } }] : null;
+
+  // VIP Gold: no hay sellos ni premios; cada visita suma al torito. Operación atómica, igual que abajo.
+  const filtroVip = { _id: id, vip: true };
+  if (reciente) filtroVip.$or = reciente;
+  const v = await clientes.findOneAndUpdate(filtroVip, { $set: { ultima_visita: new Date() }, $inc: { vip_visitas: 1 } }, { returnDocument: 'after' });
+  if (v) {
+    await registrar(v, 'VISITA', `VIP Gold: ${P.VIP.descuento}% de descuento en la cuenta`, { vip: true });
+    await abrirCalificacion(v);
+    return res.json({ ok: true, cliente: completo(v), premio_listo: false, vip: true });
+  }
+
+  // No se suma si la tarjeta está completa o si tiene un premio sin entregar: primero se canjea, luego se sigue sumando
+  const filtro = { _id: id, puntos: { $lt: META }, premio_listo: { $ne: true }, vip: { $ne: true } };
+  if (reciente) filtro.$or = reciente;
 
   // Una sola operación atómica: si dos meseros escanean a la vez, no se suma de más
   const c = await clientes.findOneAndUpdate(filtro, [{ $set: {
     puntos: { $add: ['$puntos', 1] },
     ultima_visita: new Date(),
-    premio_listo: { $gte: [{ $add: ['$puntos', 1] }, META] },
+    premio_listo: { $in: [{ $add: ['$puntos', 1] }, P.HITOS] },        // gana premio al llegar a la visita 1, 4, 7 o 10
   }}], { returnDocument: 'after' });
 
   if (!c) {
     const ex = await clientes.findOne({ _id: id });
     if (!ex) return fallo(res, 404, 'Cliente no encontrado.');
-    if (ex.puntos >= META) return fallo(res, 409, 'Este cliente ya tiene una cortesía lista. Cánjeala antes de sumar.');
+    if (ex.premio_listo) return fallo(res, 409, `Este cliente tiene un premio listo (${P.premioPendiente(ex).corto}). Entrégalo y cánjealo antes de sumar la siguiente visita.`);
+    if (ex.puntos >= META && !ex.vip) return fallo(res, 409, 'Este cliente ya completó la tarjeta.');
     return fallo(res, 429, `Ya se sumó una visita hace menos de ${MIN_ENTRE_VISITAS} minutos.`);
   }
-  await registrar(c, 'VISITA', c.premio_listo ? 'Premio listo para canjear' : '');
+  await registrar(c, 'VISITA', c.premio_listo ? `Premio listo para canjear: ${P.premioPendiente(c).nombre}` : '');
   await abrirCalificacion(c);
   res.json({ ok: true, cliente: completo(c), premio_listo: c.premio_listo });
 }));
 
-/* 3) Canjear cortesía (caja) --------------------------------- */
+/* 3) Canjear premio (caja) ----------------------------------- */
+// Los premios de las visitas 1, 4 y 7 se entregan y el contador sigue donde iba.
+// El de la visita 10 (50%) cierra la tarjeta de sellos y convierte al cliente en VIP Gold: sin más canjes, 15% de por vida y un torito que crece con cada visita.
+// Cada intento es una sola operación atómica: dos toques seguidos no entregan el premio dos veces.
 app.post('/api/canjear-premio', soloStaff, ah(async (req, res) => {
   const id = idDe(req);
-  const c = await clientes.findOneAndUpdate({ _id: id, premio_listo: true },
-    { $set: { puntos: 0, premio_listo: false }, $inc: { canjes: 1 } }, { returnDocument: 'after' });
+  let c = await clientes.findOneAndUpdate({ _id: id, premio_listo: true, puntos: { $gte: META }, vip: { $ne: true } },
+    { $set: { premio_listo: false, vip: true, vip_visitas: 0, vip_desde: new Date() }, $inc: { canjes: 1 } }, { returnDocument: 'after' });
+  let premio = c ? P.premioDe(META) : null;
+  if (!c) {
+    c = await clientes.findOneAndUpdate({ _id: id, premio_listo: true },
+      { $set: { premio_listo: false }, $inc: { canjes: 1 } }, { returnDocument: 'after' });
+    premio = c ? (P.premioDe(c.puntos) ?? P.PREMIO_GENERICO) : null;
+  }
   if (!c) {
     const ex = await clientes.findOne({ _id: id });
-    return ex ? fallo(res, 409, `Aún no completa las ${META} visitas (lleva ${ex.puntos}).`) : fallo(res, 404, 'Cliente no encontrado.');
+    if (ex?.vip) return fallo(res, 409, `Este cliente es VIP Gold: ya no tiene canjes. Aplícale el ${P.VIP.descuento}% de descuento en la cuenta.`);
+    return ex ? fallo(res, 409, `Este cliente no tiene ningún premio listo (lleva ${ex.puntos} de ${META} visitas).`) : fallo(res, 404, 'Cliente no encontrado.');
   }
-  await registrar(c, 'CANJE', 'Cortesía entregada');
-  res.json({ ok: true, cliente: completo(c) });
+  await registrar(c, 'CANJE', `Premio entregado: ${premio.nombre}${c.vip ? ' · Pasa a VIP Gold' : ''}`);
+  res.json({ ok: true, cliente: completo(c), premio: premio.nombre, vip_nuevo: !!c.vip });
 }));
 
 /* 3b) Calificar la visita (cliente) ---------------------------- */
@@ -309,6 +336,7 @@ app.post('/api/calificar', limCalificar, ah(async (req, res) => {
   const id = idDe(req);
   const servicio = estrellas(b.servicio, true), comida = estrellas(b.comida, true), lugar = estrellas(b.lugar, true);
   const comentario = String(b.comentario || '').trim().replace(/\r\n/g, '\n').slice(0, 500);
+  const comio = PL.limpiar(b.comio);                                  // «¿Qué comiste?»: opcional, varios a la vez
   if ([servicio, comida, lugar].some(Number.isNaN)) return fallo(res, 400, 'Califica servicio, comida y lugar de 1 a 5 estrellas.');
   // La general la calcula el servidor (el cliente no la envía ni la puede alterar)
   const pesoTotal = PESOS.servicio + PESOS.comida + PESOS.lugar;
@@ -316,7 +344,7 @@ app.post('/api/calificar', limCalificar, ah(async (req, res) => {
 
   // Atómico: solo se puede calificar una visita PENDIENTE que no haya vencido, y una sola vez
   const k = await calificaciones.findOneAndUpdate({ id, estado: 'PENDIENTE', vence: { $gt: new Date() } },
-    { $set: { estado: 'CALIFICADA', fecha_calificacion: new Date(), general, servicio, comida, lugar, comentario } },
+    { $set: { estado: 'CALIFICADA', fecha_calificacion: new Date(), general, servicio, comida, lugar, comentario, comio } },
     { returnDocument: 'after' });
   if (!k) {
     const ex = await clientes.findOne({ _id: id }, { projection: { _id: 1 } });
@@ -325,7 +353,7 @@ app.post('/api/calificar', limCalificar, ah(async (req, res) => {
     return fallo(res, 409, venc ? 'Se acabó el tiempo para calificar esta visita.' : 'No tienes una visita por calificar.');
   }
   const c = await clientes.findOne({ _id: id });
-  if (c) await registrar(c, 'CALIFICACION', `${general.toFixed(1)}★` + (comentario ? ' con comentario' : ''));
+  if (c) await registrar(c, 'CALIFICACION', `${general.toFixed(1)}★` + (comentario ? ' con comentario' : '') + (comio.length ? ' · Comió: ' + comio.map(PL.nombreDe).join(', ') : ''));
   res.json({ ok: true });
 }));
 
@@ -370,6 +398,7 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
     { header: 'Fecha de nacimiento', key: 'nacimiento', width: 18 },
     { header: 'Acepta notificaciones', key: 'acepta', width: 22 }, { header: 'Puntos', key: 'puntos', width: 9 },
     { header: 'Premio listo', key: 'premio', width: 13 }, { header: 'Canjes', key: 'canjes', width: 9 },
+    { header: 'VIP Gold', key: 'vip', width: 10 }, { header: 'Visitas VIP', key: 'vipv', width: 11 },
     { header: 'Fecha registro', key: 'registro', width: 20 }, { header: 'Última visita', key: 'visita', width: 20 },
   ]);
   for (const raw of await clientes.find().sort({ fecha_registro: 1 }).toArray()) {
@@ -379,7 +408,7 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
       whatsapp: completoXl ? c.whatsapp : maskWhats(c.whatsapp), correo: completoXl ? c.correo : maskCorreo(c.correo),
       nacimiento: completoXl ? (c.fecha_nacimiento || '') : maskNac(c.fecha_nacimiento),
       acepta: c.acepta_notificaciones ? 'SÍ' : 'NO', puntos: c.puntos,
-      premio: c.premio_listo ? 'SÍ' : 'NO', canjes: c.canjes,
+      premio: c.premio_listo ? 'SÍ' : 'NO', canjes: c.canjes, vip: c.vip ? 'SÍ' : 'NO', vipv: c.vip ? (c.vip_visitas || 0) : '',
       registro: fmt(c.fecha_registro), visita: fmt(c.ultima_visita),
     });
   }
@@ -397,6 +426,7 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
     { header: 'Calificación general', key: 'general', width: 20 },
     { header: 'Servicio', key: 'servicio', width: 11 }, { header: 'Comida', key: 'comida', width: 11 },
     { header: 'Lugar (ambientación)', key: 'lugar', width: 21 }, { header: 'Comentario', key: 'comentario', width: 60 },
+    { header: 'Qué comió', key: 'comio', width: 34 },
   ]);
   const ahora = new Date();
   for (const k of await calificaciones.find().sort({ fecha: 1 }).toArray()) {
@@ -406,7 +436,7 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
     const f = wk.addRow({
       fecha: fmt(k.fecha), id: idExcel(k.id, completoXl), nombre: completoXl ? k.nombre : maskNombre(k.nombre), estado,
       general: estado === 'Calificó' ? k.general : '', servicio: k.servicio ?? '', comida: k.comida ?? '', lugar: k.lugar ?? '',
-      comentario: k.comentario || '',
+      comentario: k.comentario || '', comio: (k.comio || []).map(PL.nombreDe).join(', '),
     });
     f.alignment = { vertical: 'top' };
     for (const col of [4, 5, 6, 7, 8]) f.getCell(col).alignment = { horizontal: 'center', vertical: 'top' };
@@ -577,7 +607,7 @@ async function cargarPeriodo(ini, fin, bucket = 'dia', hoy = null) {
     clientes.find({ fecha_registro: rango }, { projection: { fecha_registro: 1 } }).toArray(),
     movimientos.find({ tipo: 'VISITA', fecha: rango }, { projection: { fecha: 1, id: 1 } }).toArray(),
     movimientos.countDocuments({ tipo: 'CANJE', fecha: rango }),
-    calificaciones.find({ fecha: rango }, { projection: { estado: 1, vence: 1, general: 1, servicio: 1, comida: 1, lugar: 1 } }).toArray(),
+    calificaciones.find({ fecha: rango }, { projection: { estado: 1, vence: 1, general: 1, servicio: 1, comida: 1, lugar: 1, comio: 1 } }).toArray(),
   ]);
   const r = E.calcular({ ini, fin, bucket, registros, visitas, canjes, cals });
   // «Hoy» ya viene dentro de este periodo: se calcula con los mismos datos en vez de volver a consultar Mongo
@@ -603,7 +633,7 @@ app.get('/api/admin/dashboard', soloAdmin, ah(async (req, res) => {
   // Periodo anterior de la misma duración (para los ▲ / ▼). «Todo» no tiene un «antes» con el cual comparar.
   const ant = rango === 'todo' ? null : E.periodoAnterior(ini, hoy);
   const filtroInactivos = { ultima_visita: { $lt: E.limiteInactividad(hoy, DIAS_INACTIVO) } };   // null no cuenta: quien nunca vino no «dejó de venir»
-  const filtroCerca = { puntos: META - 1 };                                                      // le falta UNA visita para la cortesía
+  const filtroCerca = { puntos: { $in: P.CERCA }, premio_listo: { $ne: true } };                 // le falta UNA visita para su siguiente premio (3, 6 o 9)
   const marcas = { projection: { nombre: 1, ultima_visita: 1, puntos: 1 } };
 
   const [p, totalClientes, previo, nInactivos, inactivos, nCerca, cerca] = await Promise.all([
@@ -681,7 +711,7 @@ app.get('/api/admin/cliente/:id', soloAdmin, ah(async (req, res) => {
   const c = await clientes.findOne({ _id: id });
   if (!c) return fallo(res, 404, 'Cliente no encontrado.');
   const [movs, cals, todas] = await Promise.all([
-    movimientos.find({ id, tipo: { $in: ['VISITA', 'CANJE'] } }, { projection: { fecha: 1, tipo: 1 } }).sort({ fecha: 1 }).toArray(),
+    movimientos.find({ id, tipo: { $in: ['VISITA', 'CANJE'] } }, { projection: { fecha: 1, tipo: 1, puntos: 1, vip: 1 } }).sort({ fecha: 1 }).toArray(),
     calificaciones.find({ id }).sort({ fecha: -1 }).toArray(),
     calificaciones.find({ estado: 'CALIFICADA', fecha: { $gte: new Date(Date.now() - 365 * 86400000) } }, { projection: { general: 1, servicio: 1, comida: 1, lugar: 1 } }).toArray(),
   ]);
@@ -690,6 +720,9 @@ app.get('/api/admin/cliente/:id', soloAdmin, ah(async (req, res) => {
   const sinCalificar = cals.filter(k => k.estado === 'NO_CALIFICO' || (k.estado === 'PENDIENTE' && k.vence <= ahora)).length;
   const cli = completo(c);
   const fv = visitas.map(x => x.fecha), fc = canjes.map(x => x.fecha);
+  const fvTarjeta = visitas.filter(x => !x.vip).map(x => x.fecha);      // las visitas VIP ya no llenan tarjetas
+  // Un canje cierra la tarjeta si es el de la visita 10 (o lo dejó en cero, en las versiones anteriores); los de las visitas 1, 4 y 7 no la parten
+  const fcTarjeta = canjes.filter(x => !x.puntos || x.puntos >= META).map(x => x.fecha);
   const g = E.resumenCalificaciones(todas);                          // solo las cifras: los comentarios de otros clientes no salen de aquí
   res.json({
     ok: true,
@@ -699,9 +732,10 @@ app.get('/api/admin/cliente/:id', soloAdmin, ah(async (req, res) => {
       ...E.resumenCalificaciones(cals), sin_calificar: sinCalificar,
       serie: cals.filter(k => typeof k.general === 'number').map(k => ({ fecha: k.fecha, general: k.general })).reverse().slice(-30),   // de la más antigua a la más reciente
     },
+    comidas: cals.filter(k => k.estado === 'CALIFICADA' && Array.isArray(k.comio) && k.comio.length).map(k => ({ fecha: k.fecha, comio: k.comio })),   // lo que ha comido en cada visita (la más reciente primero)
     global: { general: g.general, servicio: g.servicio, comida: g.comida, lugar: g.lugar, n: g.n },
     habitos: E.habitosCliente(fv, fc),                              // ritmo, estado, día y hora favoritos, visitas por mes
-    tarjeta: E.progresoTarjeta(fv, fc, META),
+    tarjeta: E.progresoTarjeta(fvTarjeta, fcTarjeta, META),
     cumple: E.proximoCumple(cli.fecha_nacimiento, E.ymdDe(ahora)),
     historial: [...movs].reverse().slice(0, HISTORIAL_MAX).map(x => ({ fecha: x.fecha, tipo: x.tipo })),   // visitas y canjes, lo último primero
     historial_total: movs.length,
