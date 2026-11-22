@@ -23,6 +23,7 @@ const L = require('./lib/limite');
 const C = require('./lib/credenciales');
 const P = require('./lib/premios');
 const PL = require('./lib/platos');
+const BI = require('./lib/bi');
 
 /* ================= Configuración ================= */
 const PORT = process.env.PORT || 3000;
@@ -571,6 +572,60 @@ app.get('/api/descargar-excel', L.limitar('excel', { max: 10, ventanaMs: H }), s
   res.setHeader('Content-Disposition', 'attachment; filename="clientes_putadelicia.xlsx"');
   await wb.xlsx.write(res);
   res.end();
+}));
+
+/* 4b) Power BI: tablas en CSV, solo lectura -------------------- */
+// Se activa poniendo BI_TOKEN en el .env (mínimo 24 caracteres; genera uno con:  node scripts/generar-clave.js). Sin BI_TOKEN, este acceso no existe.
+// Power BI lo manda en la cabecera x-bi-token (nunca en la URL, que queda en los logs). NO incluye correo, WhatsApp ni fecha de nacimiento.
+const BI_TOKEN = String(process.env.BI_TOKEN || '');
+const hashBI = t => crypto.createHash('sha256').update(String(t)).digest();
+const limBI = L.limitar('bi', { max: 20, ventanaMs: M15, soloFallos: true });          // token equivocado repetido = bloqueo temporal
+const estadoCal = (k, ahora) => !k.estado || k.estado === 'CALIFICADA' ? 'Calificó' : (k.estado === 'PENDIENTE' && k.vence > ahora) ? 'Pendiente' : 'No calificó';
+const TABLAS_BI = {
+  clientes: async () => ({
+    columnas: [['id', 'id'], ['nombre', 'nombre'], ['puntos', 'puntos'], ['premio_listo', 'premio_listo'], ['canjes', 'canjes'], ['vip', 'vip'], ['visitas_vip', 'visitas_vip'],
+      ['codigo_ref', 'codigo_ref'], ['veces_compartio', 'veces_compartio'], ['referido_por_id', 'referido_por_id'], ['referido_via', 'referido_via'],
+      ['fecha_referido', 'fecha_referido'], ['fecha_registro', 'fecha_registro'], ['ultima_visita', 'ultima_visita'], ['acepta_notificaciones', 'acepta_notificaciones']],
+    filas: (await clientes.find().sort({ fecha_registro: 1 }).toArray()).map(c => ({
+      id: c._id, nombre: c.nombre, puntos: c.puntos, premio_listo: !!c.premio_listo, canjes: c.canjes || 0, vip: !!c.vip, visitas_vip: c.vip ? (c.vip_visitas || 0) : '',
+      codigo_ref: c.codigo_ref, veces_compartio: c.compartidos || 0, referido_por_id: c.referido_por || '',
+      referido_via: c.referido_por ? (c.referido_via === 'link' ? 'Enlace' : 'Código') : '', fecha_referido: fmt(c.fecha_referido),
+      fecha_registro: fmt(c.fecha_registro), ultima_visita: fmt(c.ultima_visita), acepta_notificaciones: !!c.acepta_notificaciones,
+    })),
+  }),
+  movimientos: async () => ({
+    columnas: ['fecha', 'id', 'tipo', 'puntos', 'vip', 'detalle'].map(k => [k, k]),
+    filas: (await movimientos.find().sort({ fecha: 1 }).toArray()).map(m => ({ fecha: fmt(m.fecha), id: m.id, tipo: m.tipo, puntos: m.puntos, vip: !!m.vip, detalle: m.detalle || '' })),
+  }),
+  calificaciones: async () => {
+    const ahora = new Date();
+    return {
+      columnas: ['fecha', 'id', 'estado', 'general', 'servicio', 'comida', 'lugar', 'comentario'].map(k => [k, k]),
+      filas: (await calificaciones.find().sort({ fecha: 1 }).toArray()).map(k => {
+        const estado = estadoCal(k, ahora);
+        return { fecha: fmt(k.fecha), id: k.id, estado, general: estado === 'Calificó' ? k.general : '', servicio: k.servicio ?? '', comida: k.comida ?? '', lugar: k.lugar ?? '', comentario: k.comentario || '' };
+      }),
+    };
+  },
+  platos: async () => ({                                     // una fila por plato marcado en cada calificación («Lo que ha comido»)
+    columnas: ['fecha', 'id', 'plato'].map(k => [k, k]),
+    filas: (await calificaciones.find().sort({ fecha: 1 }).toArray()).flatMap(k => (k.comio || []).map(p => ({ fecha: fmt(k.fecha), id: k.id, plato: PL.nombreDe(p) }))),
+  }),
+  referidos: async () => ({
+    columnas: ['fecha', 'quien_refirio_id', 'referido_id', 'via'].map(k => [k, k]),
+    filas: (await clientes.find({ referido_por: { $exists: true } }).sort({ fecha_referido: 1 }).toArray())
+      .map(x => ({ fecha: fmt(x.fecha_referido || x.fecha_registro), quien_refirio_id: x.referido_por, referido_id: x._id, via: x.referido_via === 'link' ? 'Enlace' : 'Código' })),
+  }),
+};
+app.get('/api/bi/:tabla', limBI, ah(async (req, res) => {
+  const envio = req.get('x-bi-token') || '';
+  if (BI_TOKEN.length < 24 || !crypto.timingSafeEqual(hashBI(envio), hashBI(BI_TOKEN))) return fallo(res, 401, 'No autorizado.');
+  const gen = TABLAS_BI[req.params.tabla];
+  if (!gen) return fallo(res, 404, 'Esa tabla no existe.');
+  const { columnas, filas } = await gen();
+  auditar(req, 'BI_LECTURA', `${req.params.tabla} · ${filas.length} filas`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.send(BI.csv(columnas.map(([key, header]) => ({ key, header })), filas));
 }));
 
 /* 5) Notificaciones masivas (dueño) -------------------------- */
