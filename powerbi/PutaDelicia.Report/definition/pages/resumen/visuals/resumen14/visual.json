@@ -3,9 +3,9 @@
   "name": "resumen14",
   "position": {
     "x": 520,
-    "y": 174,
+    "y": 150,
     "z": 1400,
-    "height": 34,
+    "height": 78,
     "width": 240,
     "tabOrder": 1400
   },
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Texto distintos"
+                  "Property": "Visitas"
                 }
               },
-              "queryRef": "Medidas.Texto distintos",
-              "nativeQueryRef": "Texto distintos"
+              "queryRef": "Medidas.Visitas",
+              "nativeQueryRef": "Visitas"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "26D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D4D4D4'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -99,7 +99,39 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Visitas del periodo'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

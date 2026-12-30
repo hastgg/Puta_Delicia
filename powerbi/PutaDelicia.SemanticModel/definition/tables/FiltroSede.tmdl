@@ -1,0 +1,30 @@
+/// Botones: General son todas, incluido lo que no tiene sede
+table 'FiltroSede'
+
+	column 'Ver'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Ver]
+		sortByColumn: 'Orden'
+
+	column 'Orden'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	column 'Sede'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Sede]
+
+	partition 'FiltroSede' = calculated
+		mode: import
+		source = ```
+			UNION(
+			    SELECTCOLUMNS(Sedes, "Ver", "General", "Orden", 0, "Sede", Sedes[Sede] & ""),
+			    SELECTCOLUMNS(FILTER(Sedes, Sedes[Orden] <= 3), "Ver", Sedes[Sede] & "", "Orden", Sedes[Orden] + 0, "Sede", Sedes[Sede] & "")
+			)
+			```

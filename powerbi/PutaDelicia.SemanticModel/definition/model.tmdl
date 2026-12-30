@@ -31,6 +31,8 @@ ref table Meses
 ref table Comparaciones
 ref table EjeComparar
 ref table Cifras
+ref table Sedes
+ref table FiltroSede
 
 ref cultureInfo es-CO
 

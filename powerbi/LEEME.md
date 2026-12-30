@@ -21,4 +21,9 @@ Botón **Actualizar** de Power BI Desktop. Si la web estaba dormida, la primera 
 
 - **Resumen**: 7 días, 30 días, 12 meses o todo.
 - **Comparar**: semana, mes o mismo mes del año pasado.
+- **Sedes**: las tres sedes lado a lado.
 - **Cliente**: ficha de un cliente.
+
+En Resumen y Comparar, los botones **General / Sede…** filtran toda la página. Lo registrado antes de tener sedes sale como «Sin sede» y solo cuenta en General.
+
+El informe necesita la versión de la web que envía la sede: publica primero la web y después actualiza.

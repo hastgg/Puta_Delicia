@@ -11,12 +11,15 @@ const { ah, fallo } = require('../lib/http');
 const { estadoDe } = require('../lib/calificaciones');
 const { auditar } = require('../lib/registros');
 const { fmt } = require('../lib/texto');
+const { nombreSede } = require('../lib/sedes');
 
 const limBI = L.limitar('bi', { max: 20, ventanaMs: 15 * 60000, soloFallos: true });
 
 const sha256 = t => crypto.createHash('sha256').update(String(t)).digest();
 const tokenValido = t => BI_TOKEN.length >= 24 && crypto.timingSafeEqual(sha256(t), sha256(BI_TOKEN));
 const viaDe = c => (c.referido_via === 'link' ? 'Enlace' : 'Código');
+// Los datos de antes de las sedes van como «Sin sede»
+const sedeDe = id => nombreSede(id) ?? 'Sin sede';
 const porFecha = coleccion => coleccion.find().sort({ fecha: 1 }).toArray();
 
 // Cada tabla: sus columnas y cómo se obtienen sus filas
@@ -38,6 +41,8 @@ const TABLAS = {
       'fecha_registro',
       'ultima_visita',
       'acepta_notificaciones',
+      'primera_sede',
+      'ultima_sede',
     ],
     filas: async () =>
       (await clientes.find().sort({ fecha_registro: 1 }).toArray()).map(c => ({
@@ -56,10 +61,12 @@ const TABLAS = {
         fecha_registro: fmt(c.fecha_registro),
         ultima_visita: fmt(c.ultima_visita),
         acepta_notificaciones: !!c.acepta_notificaciones,
+        primera_sede: sedeDe(c.primera_sede),
+        ultima_sede: sedeDe(c.ultima_sede),
       })),
   },
   movimientos: {
-    columnas: ['fecha', 'id', 'tipo', 'puntos', 'vip', 'detalle'],
+    columnas: ['fecha', 'id', 'tipo', 'puntos', 'vip', 'detalle', 'sede'],
     filas: async () =>
       (await porFecha(movimientos)).map(m => ({
         fecha: fmt(m.fecha),
@@ -68,10 +75,11 @@ const TABLAS = {
         puntos: m.puntos,
         vip: !!m.vip,
         detalle: m.detalle || '',
+        sede: sedeDe(m.sede),
       })),
   },
   calificaciones: {
-    columnas: ['fecha', 'id', 'estado', 'general', 'servicio', 'comida', 'lugar', 'comentario'],
+    columnas: ['fecha', 'id', 'estado', 'general', 'servicio', 'comida', 'lugar', 'comentario', 'sede'],
     filas: async () => {
       const ahora = new Date();
       return (await porFecha(calificaciones)).map(k => {
@@ -85,15 +93,21 @@ const TABLAS = {
           comida: k.comida,
           lugar: k.lugar,
           comentario: k.comentario,
+          sede: sedeDe(k.sede),
         };
       });
     },
   },
   platos: {
-    columnas: ['fecha', 'id', 'plato'],
+    columnas: ['fecha', 'id', 'plato', 'sede'],
     filas: async () =>
       (await porFecha(calificaciones)).flatMap(k =>
-        (k.comio || []).map(p => ({ fecha: fmt(k.fecha), id: k.id, plato: PL.nombreDe(p) })),
+        (k.comio || []).map(p => ({
+          fecha: fmt(k.fecha),
+          id: k.id,
+          plato: PL.nombreDe(p),
+          sede: sedeDe(k.sede),
+        })),
       ),
   },
   referidos: {

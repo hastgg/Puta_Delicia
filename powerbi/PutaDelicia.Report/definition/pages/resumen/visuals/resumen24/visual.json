@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "resumen24",
   "position": {
-    "x": 856,
-    "y": 568,
+    "x": 16,
+    "y": 620,
     "z": 2400,
     "height": 300,
-    "width": 408,
+    "width": 828,
     "tabOrder": 2400
   },
   "visual": {
-    "visualType": "donutChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Estrellas"
+                      "Entity": "EjeSerie"
                     }
                   },
-                  "Property": "Estrellas"
+                  "Property": "Fecha"
                 }
               },
-              "queryRef": "Estrellas.Estrellas",
-              "nativeQueryRef": "Estrellas",
+              "queryRef": "EjeSerie.Fecha",
+              "nativeQueryRef": "Fecha",
               "active": true
             }
           ]
@@ -42,11 +42,27 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "N calificaciones"
+                  "Property": "Nuevos serie"
                 }
               },
-              "queryRef": "Medidas.N calificaciones",
-              "nativeQueryRef": "N calificaciones"
+              "queryRef": "Medidas.Nuevos serie",
+              "nativeQueryRef": "Nuevos serie",
+              "displayName": "Clientes nuevos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Distintos serie"
+                }
+              },
+              "queryRef": "Medidas.Distintos serie",
+              "nativeQueryRef": "Distintos serie",
+              "displayName": "Clientes que vinieron"
             }
           ]
         }
@@ -58,10 +74,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Estrellas"
+                    "Entity": "EjeSerie"
                   }
                 },
-                "Property": "Estrellas"
+                "Property": "Fecha"
               }
             },
             "direction": "Ascending"
@@ -71,6 +87,72 @@
       }
     },
     "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A3A3A3'"
+                    }
+                  }
+                }
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#262626'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A3A3A3'"
+                    }
+                  }
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "legend": [
         {
           "properties": {
@@ -85,6 +167,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Bottom'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
@@ -108,7 +197,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -120,13 +209,6 @@
                       "Value": "'#D4D4D4'"
                     }
                   }
-                }
-              }
-            },
-            "labelStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Data'"
                 }
               }
             }
@@ -141,7 +223,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#7F1D1D'"
+                      "Value": "'#F59E0B'"
                     }
                   }
                 }
@@ -149,30 +231,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Estrellas"
-                          }
-                        },
-                        "Property": "Estrellas"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'1 ★'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "Medidas.Nuevos serie"
           }
         },
         {
@@ -190,153 +249,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Estrellas"
-                          }
-                        },
-                        "Property": "Estrellas"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'2 ★'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F59E0B'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Estrellas"
-                          }
-                        },
-                        "Property": "Estrellas"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'3 ★'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FCD34D'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Estrellas"
-                          }
-                        },
-                        "Property": "Estrellas"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'4 ★'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Estrellas"
-                          }
-                        },
-                        "Property": "Estrellas"
-                      }
-                    },
-                    "Right": {
-                      "Literal": {
-                        "Value": "'5 ★'"
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "metadata": "Medidas.Distintos serie"
           }
         }
       ]
@@ -355,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Calificación general'"
+                  "Value": "'Registros y asistencia'"
                 }
               }
             },
@@ -456,13 +369,8 @@
             },
             "text": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Medidas"
-                    }
-                  },
-                  "Property": "Texto respuesta"
+                "Literal": {
+                  "Value": "'Clientes nuevos y clientes que vinieron'"
                 }
               }
             },

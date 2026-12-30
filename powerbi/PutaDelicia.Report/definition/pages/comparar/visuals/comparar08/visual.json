@@ -3,7 +3,7 @@
   "name": "comparar08",
   "position": {
     "x": 856,
-    "y": 138,
+    "y": 148,
     "z": 800,
     "height": 42,
     "width": 408,
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Fechas B"
+                  "Property": "Fechas A"
                 }
               },
-              "queryRef": "Medidas.Fechas B",
-              "nativeQueryRef": "Fechas B"
+              "queryRef": "Medidas.Fechas A",
+              "nativeQueryRef": "Fechas A"
             }
           ]
         }
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F59E0B'"
+                      "Value": "'#E62E2D'"
                     }
                   }
                 }

@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "resumen25",
   "position": {
-    "x": 16,
-    "y": 880,
+    "x": 856,
+    "y": 620,
     "z": 2500,
-    "height": 280,
-    "width": 618,
+    "height": 300,
+    "width": 408,
     "tabOrder": 2500
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "donutChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Horas"
+                      "Entity": "Estrellas"
                     }
                   },
-                  "Property": "Hora del día"
+                  "Property": "Estrellas"
                 }
               },
-              "queryRef": "Horas.Hora del día",
-              "nativeQueryRef": "Hora del día",
+              "queryRef": "Estrellas.Estrellas",
+              "nativeQueryRef": "Estrellas",
               "active": true
             }
           ]
@@ -42,11 +42,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas por hora"
+                  "Property": "N calificaciones"
                 }
               },
-              "queryRef": "Medidas.Visitas por hora",
-              "nativeQueryRef": "Visitas por hora"
+              "queryRef": "Medidas.N calificaciones",
+              "nativeQueryRef": "N calificaciones"
             }
           ]
         }
@@ -58,10 +58,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Horas"
+                    "Entity": "Estrellas"
                   }
                 },
-                "Property": "Hora del día"
+                "Property": "Estrellas"
               }
             },
             "direction": "Ascending"
@@ -71,7 +71,7 @@
       }
     },
     "objects": {
-      "valueAxis": [
+      "legend": [
         {
           "properties": {
             "show": {
@@ -81,76 +81,17 @@
                 }
               }
             },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#A3A3A3'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridlineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#262626'"
-                    }
-                  }
-                }
-              }
-            },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#A3A3A3'"
-                    }
-                  }
-                }
-              }
-            },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
             "position": {
               "expr": {
                 "Literal": {
                   "Value": "'Bottom'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
@@ -188,6 +129,13 @@
                   }
                 }
               }
+            },
+            "labelStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Data'"
+                }
+              }
             }
           }
         }
@@ -199,13 +147,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color hora"
+                    "Literal": {
+                      "Value": "'#7F1D1D'"
                     }
                   }
                 }
@@ -215,8 +158,189 @@
           "selector": {
             "data": [
               {
-                "dataViewWildcard": {
-                  "matchingOption": 1
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Estrellas"
+                          }
+                        },
+                        "Property": "Estrellas"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'1 ★'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E62E2D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Estrellas"
+                          }
+                        },
+                        "Property": "Estrellas"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'2 ★'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F59E0B'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Estrellas"
+                          }
+                        },
+                        "Property": "Estrellas"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'3 ★'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FCD34D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Estrellas"
+                          }
+                        },
+                        "Property": "Estrellas"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'4 ★'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Estrellas"
+                          }
+                        },
+                        "Property": "Estrellas"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'5 ★'"
+                      }
+                    }
+                  }
                 }
               }
             ]
@@ -238,7 +362,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Horas más llenas'"
+                  "Value": "'Calificación general'"
                 }
               }
             },
@@ -345,7 +469,7 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Texto hora"
+                  "Property": "Texto respuesta"
                 }
               }
             },

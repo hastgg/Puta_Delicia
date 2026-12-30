@@ -3,9 +3,9 @@
   "name": "resumen08",
   "position": {
     "x": 16,
-    "y": 208,
+    "y": 226,
     "z": 800,
-    "height": 40,
+    "height": 34,
     "width": 240,
     "tabOrder": 800
   },
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Cambio nuevos"
+                  "Property": "Texto nuevos"
                 }
               },
-              "queryRef": "Medidas.Cambio nuevos",
-              "nativeQueryRef": "Cambio nuevos"
+              "queryRef": "Medidas.Texto nuevos",
+              "nativeQueryRef": "Texto nuevos"
             }
           ]
         }
@@ -48,13 +48,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color nuevos"
+                    "Literal": {
+                      "Value": "'#D4D4D4'"
                     }
                   }
                 }

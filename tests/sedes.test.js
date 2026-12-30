@@ -31,6 +31,7 @@ Object.assign(process.env, {
   PIN_TOBERIN: PINES.toberin,
   PIN_SAN_FELIPE: PINES['san-felipe'],
   PIN_CAMPESTRE: '',
+  BI_TOKEN: 'token-de-prueba-para-bi-123456',
   SIMULACION: 'true',
   MINUTOS_ENTRE_VISITAS: '0',
   DASH_CACHE_SEG: '30',
@@ -279,6 +280,23 @@ test('lo que no tiene sede solo cuenta en General: no mueve ni una cifra de las 
     col(n).docs = col(n).docs.filter(d => !String(d._id).startsWith('sin'));
   await col('clientes').deleteOne({ _id: 'PD-ANTES' });
   await vaciarCache();
+});
+
+test('Power BI: cada tabla trae la sede y lo anterior va como «Sin sede»', async () => {
+  await col('movimientos').insertOne({ _id: 'bi-1', id: 'PD-ANA', tipo: 'VISITA', fecha: new Date() });
+  const tabla = async n => {
+    const r = await fetch(`${BASE}/api/bi/${n}`, { headers: { 'x-bi-token': 'token-de-prueba-para-bi-123456' } });
+    const [titulos, ...filas] = (await r.text()).replace('\uFEFF', '').trim().split('\r\n');
+    return { titulos: titulos.split(','), filas };
+  };
+  for (const n of ['movimientos', 'calificaciones', 'platos']) assert.equal((await tabla(n)).titulos.at(-1), 'sede');
+  const { filas } = await tabla('movimientos');
+  assert.ok(filas.some(f => f.endsWith(',Sede Toberín')));
+  assert.ok(filas.some(f => f.endsWith(',Sin sede')));
+  const clientes = await tabla('clientes');
+  assert.deepEqual(clientes.titulos.slice(-2), ['primera_sede', 'ultima_sede']);
+  assert.ok(clientes.filas.find(f => f.startsWith('PD-NADIE')).endsWith(',Sin sede,Sin sede'));
+  await col('movimientos').deleteOne({ _id: 'bi-1' });
 });
 
 test('ficha: el historial trae la sede; lo anterior a las sedes queda sin ella', async () => {

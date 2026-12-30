@@ -1,0 +1,27 @@
+/// Sedes; «Sin sede» es lo anterior a separarlas
+table 'Sedes'
+
+	column 'Sede'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Sede]
+		sortByColumn: 'Orden'
+
+	column 'Orden'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	column 'Nombre'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Nombre]
+		sortByColumn: 'Orden'
+
+	partition 'Sedes' = calculated
+		mode: import
+		source = ```
+			SELECTCOLUMNS({(1, "Sede Toberín", "Toberín"), (2, "Sede San Felipe", "San Felipe"), (3, "Sede Campestre Calera", "Campestre Calera"), (4, "Sin sede", "Sin sede")}, "Orden", [Value1], "Sede", [Value2], "Nombre", [Value3])
+			```

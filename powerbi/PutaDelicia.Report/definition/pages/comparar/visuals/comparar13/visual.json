@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "comparar13",
   "position": {
-    "x": 16,
-    "y": 902,
+    "x": 646,
+    "y": 692,
     "z": 1300,
-    "height": 258,
-    "width": 1248,
+    "height": 250,
+    "width": 618,
     "tabOrder": 1300
   },
   "visual": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Horas"
+                      "Entity": "Aspectos"
                     }
                   },
-                  "Property": "Hora del día"
+                  "Property": "Aspecto"
                 }
               },
-              "queryRef": "Horas.Hora del día",
-              "nativeQueryRef": "Hora del día",
+              "queryRef": "Aspectos.Aspecto",
+              "nativeQueryRef": "Aspecto",
               "active": true
             }
           ]
@@ -42,11 +42,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas hora A"
+                  "Property": "Nota A"
                 }
               },
-              "queryRef": "Medidas.Visitas hora A",
-              "nativeQueryRef": "Visitas hora A",
+              "queryRef": "Medidas.Nota A",
+              "nativeQueryRef": "Nota A",
               "displayName": "Actual"
             },
             {
@@ -57,11 +57,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas hora B"
+                  "Property": "Nota B"
                 }
               },
-              "queryRef": "Medidas.Visitas hora B",
-              "nativeQueryRef": "Visitas hora B",
+              "queryRef": "Medidas.Nota B",
+              "nativeQueryRef": "Nota B",
               "displayName": "Anterior"
             }
           ]
@@ -74,10 +74,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Horas"
+                    "Entity": "Aspectos"
                   }
                 },
-                "Property": "Hora del día"
+                "Property": "Aspecto"
               }
             },
             "direction": "Ascending"
@@ -125,6 +125,20 @@
                   "Value": "false"
                 }
               }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
             }
           }
         }
@@ -170,6 +184,13 @@
                 }
               }
             },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "labelColor": {
               "solid": {
                 "color": {
@@ -190,7 +211,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -224,7 +245,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Visitas hora A"
+            "metadata": "Medidas.Nota A"
           }
         },
         {
@@ -242,7 +263,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Visitas hora B"
+            "metadata": "Medidas.Nota B"
           }
         }
       ]
@@ -261,7 +282,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Visitas por hora'"
+                  "Value": "'Calificaciones'"
                 }
               }
             },
@@ -363,7 +384,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cuándo se llena el local'"
+                  "Value": "'General, servicio, comida y lugar'"
                 }
               }
             },

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "comparar07",
   "position": {
-    "x": 856,
-    "y": 96,
+    "x": 16,
+    "y": 202,
     "z": 700,
-    "height": 42,
-    "width": 408,
+    "height": 32,
+    "width": 828,
     "tabOrder": 700
   },
   "visual": {
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Fechas A"
+                  "Property": "Nota comparación"
                 }
               },
-              "queryRef": "Medidas.Fechas A",
-              "nativeQueryRef": "Fechas A"
+              "queryRef": "Medidas.Nota comparación",
+              "nativeQueryRef": "Nota comparación"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "11D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E62E2D'"
+                      "Value": "'#D4D4D4'"
                     }
                   }
                 }

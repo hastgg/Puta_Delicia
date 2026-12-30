@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "comparar12",
   "position": {
-    "x": 646,
-    "y": 640,
+    "x": 16,
+    "y": 692,
     "z": 1200,
     "height": 250,
     "width": 618,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Aspectos"
+                      "Entity": "Cifras"
                     }
                   },
-                  "Property": "Aspecto"
+                  "Property": "Actividad"
                 }
               },
-              "queryRef": "Aspectos.Aspecto",
-              "nativeQueryRef": "Aspecto",
+              "queryRef": "Cifras.Actividad",
+              "nativeQueryRef": "Actividad",
               "active": true
             }
           ]
@@ -42,11 +42,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Nota A"
+                  "Property": "Valor A"
                 }
               },
-              "queryRef": "Medidas.Nota A",
-              "nativeQueryRef": "Nota A",
+              "queryRef": "Medidas.Valor A",
+              "nativeQueryRef": "Valor A",
               "displayName": "Actual"
             },
             {
@@ -57,11 +57,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Nota B"
+                  "Property": "Valor B"
                 }
               },
-              "queryRef": "Medidas.Nota B",
-              "nativeQueryRef": "Nota B",
+              "queryRef": "Medidas.Valor B",
+              "nativeQueryRef": "Valor B",
               "displayName": "Anterior"
             }
           ]
@@ -74,10 +74,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Aspectos"
+                    "Entity": "Cifras"
                   }
                 },
-                "Property": "Aspecto"
+                "Property": "Actividad"
               }
             },
             "direction": "Ascending"
@@ -125,20 +125,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "end": {
-              "expr": {
-                "Literal": {
-                  "Value": "5D"
-                }
-              }
-            },
-            "start": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
             }
           }
         }
@@ -181,6 +167,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Bottom'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
@@ -238,7 +231,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Nota A"
+            "metadata": "Medidas.Valor A"
           }
         },
         {
@@ -256,7 +249,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Nota B"
+            "metadata": "Medidas.Valor B"
           }
         }
       ]
@@ -275,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Calificaciones'"
+                  "Value": "'Actividad'"
                 }
               }
             },
@@ -377,7 +370,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'General, servicio, comida y lugar'"
+                  "Value": "'Nuevos, visitas, personas y canjes'"
                 }
               }
             },
@@ -411,5 +404,83 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "comparar12f0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Cifras"
+              }
+            },
+            "Property": "Orden"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Cifras",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Orden"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "2L"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "3L"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "4L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

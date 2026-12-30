@@ -2,56 +2,37 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "resumen27",
   "position": {
-    "x": 16,
-    "y": 1172,
+    "x": 646,
+    "y": 932,
     "z": 2700,
-    "height": 300,
-    "width": 828,
+    "height": 280,
+    "width": 618,
     "tabOrder": 2700
   },
   "visual": {
-    "visualType": "pivotTable",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
-        "Rows": {
+        "Category": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DiasSemana"
+                      "Entity": "Estrellas"
                     }
                   },
-                  "Property": "Día"
+                  "Property": "Estrellas"
                 }
               },
-              "queryRef": "DiasSemana.Día",
-              "nativeQueryRef": "Día",
+              "queryRef": "Estrellas.Estrellas",
+              "nativeQueryRef": "Estrellas",
               "active": true
             }
           ]
         },
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Horas"
-                    }
-                  },
-                  "Property": "Hora del día"
-                }
-              },
-              "queryRef": "Horas.Hora del día",
-              "nativeQueryRef": "Hora del día",
-              "active": true
-            }
-          ]
-        },
-        "Values": {
+        "Y": {
           "projections": [
             {
               "field": {
@@ -61,77 +42,74 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas por hora"
+                  "Property": "Servicio"
                 }
               },
-              "queryRef": "Medidas.Visitas por hora",
-              "nativeQueryRef": "Visitas por hora"
+              "queryRef": "Medidas.Servicio",
+              "nativeQueryRef": "Servicio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Comida"
+                }
+              },
+              "queryRef": "Medidas.Comida",
+              "nativeQueryRef": "Comida"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Lugar"
+                }
+              },
+              "queryRef": "Medidas.Lugar",
+              "nativeQueryRef": "Lugar"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Estrellas"
+                  }
+                },
+                "Property": "Estrellas"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {
-      "grid": [
+      "valueAxis": [
         {
           "properties": {
-            "gridVertical": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
                 }
               }
             },
-            "gridVerticalColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#121212'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridHorizontal": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "gridHorizontalColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#121212'"
-                    }
-                  }
-                }
-              }
-            },
-            "rowPadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "5D"
-                }
-              }
-            },
-            "textSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "columnHeaders": [
-        {
-          "properties": {
-            "fontColor": {
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -142,31 +120,31 @@
                 }
               }
             },
-            "backColor": {
+            "gridlineColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#121212'"
+                      "Value": "'#262626'"
                     }
                   }
                 }
               }
             },
-            "alignment": {
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
-                  "Value": "'Center'"
+                  "Value": "false"
                 }
               }
             }
           }
         }
       ],
-      "rowHeaders": [
+      "categoryAxis": [
         {
           "properties": {
-            "fontColor": {
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -177,12 +155,46 @@
                 }
               }
             },
-            "backColor": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bottom'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#121212'"
+                      "Value": "'#D4D4D4'"
                     }
                   }
                 }
@@ -191,56 +203,39 @@
           }
         }
       ],
-      "subTotals": [
+      "labels": [
         {
           "properties": {
-            "rowSubtotals": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "columnSubtotals": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D4D4D4'"
+                    }
+                  }
                 }
               }
             }
           }
         }
       ],
-      "values": [
+      "dataPoint": [
         {
           "properties": {
-            "backColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color mapa"
-                    }
-                  }
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color texto mapa"
+                    "Literal": {
+                      "Value": "'#E62E2D'"
                     }
                   }
                 }
@@ -248,14 +243,43 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
+            "metadata": "Medidas.Servicio"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F59E0B'"
+                    }
+                  }
                 }
               }
-            ],
-            "metadata": "Medidas.Visitas por hora"
+            }
+          },
+          "selector": {
+            "metadata": "Medidas.Comida"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A3A3A3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Medidas.Lugar"
           }
         }
       ]
@@ -274,7 +298,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mapa de calor: día × hora'"
+                  "Value": "'Servicio, comida y lugar'"
                 }
               }
             },
@@ -375,13 +399,8 @@
             },
             "text": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Medidas"
-                    }
-                  },
-                  "Property": "Texto mapa"
+                "Literal": {
+                  "Value": "'Reparto de estrellas'"
                 }
               }
             },

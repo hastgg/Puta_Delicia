@@ -3,6 +3,7 @@
   "pageOrder": [
     "resumen",
     "comparar",
+    "sedes",
     "cliente"
   ],
   "activePageName": "resumen"

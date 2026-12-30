@@ -1,76 +1,69 @@
 /// Una calificación por visita
-table Calificaciones
-	lineageTag: 6f312fca-bbd3-4a01-acb5-d4f31c9ca1f6
+table 'Calificaciones'
 
-	column fecha
+	column 'fecha'
 		dataType: dateTime
 		formatString: d/mm/yyyy h:nn AM/PM
-		lineageTag: 3d7f0683-b3a0-454e-b0a2-935f635965b1
 		summarizeBy: none
 		sourceColumn: fecha
 
-	column id
+	column 'id'
 		dataType: string
-		lineageTag: dd256919-6d47-4d6a-96d9-65153cb5c67c
 		summarizeBy: none
 		sourceColumn: id
 
-	column estado
+	column 'estado'
 		dataType: string
-		lineageTag: e860c92f-4cef-4495-8d43-8a480e992d7b
 		summarizeBy: none
 		sourceColumn: estado
 
-	column general
+	column 'general'
 		dataType: double
 		formatString: 0.0
-		lineageTag: d26e9c29-46e9-4cd6-8c20-20665fbdbb2d
 		summarizeBy: none
 		sourceColumn: general
 
-	column servicio
+	column 'servicio'
 		dataType: double
 		formatString: 0.0
-		lineageTag: 4d69d200-6ba0-40cc-9746-3bc788a11fc1
 		summarizeBy: none
 		sourceColumn: servicio
 
-	column comida
+	column 'comida'
 		dataType: double
 		formatString: 0.0
-		lineageTag: bd237d92-1cf5-4bc1-a63f-4dd34d67c33e
 		summarizeBy: none
 		sourceColumn: comida
 
-	column lugar
+	column 'lugar'
 		dataType: double
 		formatString: 0.0
-		lineageTag: ec7358bf-9449-4f3a-865e-10b29ec663d1
 		summarizeBy: none
 		sourceColumn: lugar
 
-	column comentario
+	column 'comentario'
 		dataType: string
-		lineageTag: 4d7769d4-a813-45a0-81e2-1b83a85b80a3
 		summarizeBy: none
 		sourceColumn: comentario
 
-	column Dia
+	column 'sede'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sede
+
+	column 'Dia'
 		dataType: dateTime
 		formatString: d mmm yyyy
-		lineageTag: e2e5d6a4-a553-410d-bd1a-194401fa8a94
 		summarizeBy: none
 		sourceColumn: Dia
 
-		annotation UnderlyingDateTimeDataType = Date
-
-	partition Calificaciones = m
+	partition 'Calificaciones' = m
 		mode: import
-		source =
-				let
-				    Datos = LeerTabla("calificaciones"),
-				    Tipos = Table.TransformColumnTypes(Datos, {{"fecha", type datetime}, {"id", type text}, {"estado", type text}, {"general", type number}, {"servicio", type number}, {"comida", type number}, {"lugar", type number}, {"comentario", type text}}, "en-US"),
-				    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha] = null then null else Date.From([fecha]), type date)
-				in
-				    Dia
-
+		source = ```
+			let
+			    Datos = LeerTabla("calificaciones"),
+			    Tipos = Table.TransformColumnTypes(Datos, {{"fecha", type datetime}, {"id", type text}, {"estado", type text}, {"general", type number}, {"servicio", type number}, {"comida", type number}, {"lugar", type number}, {"comentario", type text}, {"sede", type text}}, "en-US"),
+			    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha] = null then null else Date.From([fecha]), type date)
+			in
+			    Dia
+			```
