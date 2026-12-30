@@ -6,7 +6,7 @@
     "y": 854,
     "z": 2100,
     "height": 220,
-    "width": 408,
+    "width": 450,
     "tabOrder": 2100
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "Movimientos"
                     }
                   },
-                  "Property": "fecha"
+                  "Property": "tipo"
                 }
               },
-              "queryRef": "Movimientos.fecha",
-              "nativeQueryRef": "fecha",
-              "displayName": "Fecha"
+              "queryRef": "Movimientos.tipo",
+              "nativeQueryRef": "tipo",
+              "displayName": "Movimiento"
             },
             {
               "field": {
@@ -38,12 +38,27 @@
                       "Entity": "Movimientos"
                     }
                   },
-                  "Property": "tipo"
+                  "Property": "sede"
                 }
               },
-              "queryRef": "Movimientos.tipo",
-              "nativeQueryRef": "tipo",
-              "displayName": "Movimiento"
+              "queryRef": "Movimientos.sede",
+              "nativeQueryRef": "sede",
+              "displayName": "Sede"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Movimientos"
+                    }
+                  },
+                  "Property": "fecha"
+                }
+              },
+              "queryRef": "Movimientos.fecha",
+              "nativeQueryRef": "fecha",
+              "displayName": "Fecha"
             }
           ]
         }

@@ -3,9 +3,9 @@
   "name": "resumen15",
   "position": {
     "x": 520,
-    "y": 208,
+    "y": 226,
     "z": 1500,
-    "height": 40,
+    "height": 34,
     "width": 240,
     "tabOrder": 1500
   },
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Cambio visitas"
+                  "Property": "Texto distintos"
                 }
               },
-              "queryRef": "Medidas.Cambio visitas",
-              "nativeQueryRef": "Cambio visitas"
+              "queryRef": "Medidas.Texto distintos",
+              "nativeQueryRef": "Texto distintos"
             }
           ]
         }
@@ -48,13 +48,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color visitas"
+                    "Literal": {
+                      "Value": "'#D4D4D4'"
                     }
                   }
                 }

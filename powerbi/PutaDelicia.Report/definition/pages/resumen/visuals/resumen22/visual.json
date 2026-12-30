@@ -3,9 +3,9 @@
   "name": "resumen22",
   "position": {
     "x": 1024,
-    "y": 208,
+    "y": 226,
     "z": 2200,
-    "height": 40,
+    "height": 34,
     "width": 240,
     "tabOrder": 2200
   },
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Cambio general"
+                  "Property": "Texto calificaciones"
                 }
               },
-              "queryRef": "Medidas.Cambio general",
-              "nativeQueryRef": "Cambio general"
+              "queryRef": "Medidas.Texto calificaciones",
+              "nativeQueryRef": "Texto calificaciones"
             }
           ]
         }
@@ -48,13 +48,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Medidas"
-                        }
-                      },
-                      "Property": "Color general"
+                    "Literal": {
+                      "Value": "'#D4D4D4'"
                     }
                   }
                 }

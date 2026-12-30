@@ -42,3 +42,23 @@ relationship EjeComparar_Comparar
 	fromColumn: EjeComparar.Comparar
 	toColumn: Comparaciones.Comparar
 
+relationship Movimientos_sede
+	fromColumn: Movimientos.sede
+	toColumn: Sedes.Sede
+
+relationship Calificaciones_sede
+	fromColumn: Calificaciones.sede
+	toColumn: Sedes.Sede
+
+relationship Platos_sede
+	fromColumn: Platos.sede
+	toColumn: Sedes.Sede
+
+relationship Notas_sede
+	fromColumn: Notas.sede
+	toColumn: Sedes.Sede
+
+relationship FiltroSede_Sede
+	fromColumn: FiltroSede.Sede
+	toColumn: Sedes.Sede
+	crossFilteringBehavior: bothDirections

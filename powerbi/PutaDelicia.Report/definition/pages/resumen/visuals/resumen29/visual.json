@@ -3,7 +3,7 @@
   "name": "resumen29",
   "position": {
     "x": 856,
-    "y": 1328,
+    "y": 1224,
     "z": 2900,
     "height": 144,
     "width": 408,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Platos"
+                      "Entity": "Aspectos"
                     }
                   },
-                  "Property": "plato"
+                  "Property": "Aspecto"
                 }
               },
-              "queryRef": "Platos.plato",
-              "nativeQueryRef": "plato",
+              "queryRef": "Aspectos.Aspecto",
+              "nativeQueryRef": "Aspecto",
               "active": true
             }
           ]
@@ -42,11 +42,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Veces comido"
+                  "Property": "Nota media"
                 }
               },
-              "queryRef": "Medidas.Veces comido",
-              "nativeQueryRef": "Veces comido"
+              "queryRef": "Medidas.Nota media",
+              "nativeQueryRef": "Nota media"
             }
           ]
         }
@@ -55,16 +55,16 @@
         "sort": [
           {
             "field": {
-              "Measure": {
+              "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Medidas"
+                    "Entity": "Aspectos"
                   }
                 },
-                "Property": "Veces comido"
+                "Property": "Aspecto"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": false
@@ -107,6 +107,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
                 }
               }
             },
@@ -161,6 +168,13 @@
                 }
               }
             },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "labelColor": {
               "solid": {
                 "color": {
@@ -207,12 +221,120 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#E62E2D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Aspectos"
+                          }
+                        },
+                        "Property": "Aspecto"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Servicio'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#F59E0B'"
                     }
                   }
                 }
               }
             }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Aspectos"
+                          }
+                        },
+                        "Property": "Aspecto"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Comida'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A3A3A3'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Aspectos"
+                          }
+                        },
+                        "Property": "Aspecto"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Lugar'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -231,7 +353,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lo que comieron'"
+                  "Value": "'Promedio por aspecto'"
                 }
               }
             },
@@ -322,5 +444,76 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "resumen29f0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Aspectos"
+              }
+            },
+            "Property": "Aspecto"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Aspectos",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Aspecto"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Servicio'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Comida'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Lugar'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

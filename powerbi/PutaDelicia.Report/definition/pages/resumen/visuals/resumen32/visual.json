@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "resumen32",
   "position": {
-    "x": 856,
-    "y": 264,
+    "x": 436,
+    "y": 316,
     "z": 3200,
     "height": 300,
     "width": 408,
@@ -32,18 +32,18 @@
             },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Medidas"
+                      "Entity": "Clientes"
                     }
                   },
-                  "Property": "Su calificación"
+                  "Property": "id"
                 }
               },
-              "queryRef": "Medidas.Su calificación",
-              "nativeQueryRef": "Su calificación",
-              "displayName": "Calificación"
+              "queryRef": "Clientes.id",
+              "nativeQueryRef": "id",
+              "displayName": "Código"
             },
             {
               "field": {
@@ -73,7 +73,7 @@
                     "Entity": "Clientes"
                   }
                 },
-                "Property": "nombre"
+                "Property": "Días sin venir"
               }
             },
             "direction": "Ascending"
@@ -234,7 +234,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Clientes'"
+                  "Value": "'Sin venir hace 30 días o más'"
                 }
               }
             },
@@ -336,7 +336,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Toca un título para ordenar'"
+                  "Value": "'Primero los más recientes'"
                 }
               }
             },
@@ -370,5 +370,110 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "resumen32m",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Medidas"
+              }
+            },
+            "Property": "Última en la sede"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "Medidas",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Última en la sede"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "resumen32f0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Clientes"
+              }
+            },
+            "Property": "Sin venir 30 días"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Clientes",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Sin venir 30 días"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'SI'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

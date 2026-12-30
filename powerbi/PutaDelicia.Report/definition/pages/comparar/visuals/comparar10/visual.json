@@ -2,38 +2,34 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "comparar10",
   "position": {
-    "x": 646,
-    "y": 192,
+    "x": 16,
+    "y": 244,
     "z": 1000,
     "height": 436,
     "width": 618,
     "tabOrder": 1000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "EjeComparar"
+                      "Entity": "Cifras"
                     }
                   },
-                  "Property": "Día"
+                  "Property": "Cifra"
                 }
               },
-              "queryRef": "EjeComparar.Día",
-              "nativeQueryRef": "Día",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "Cifras.Cifra",
+              "nativeQueryRef": "Cifra",
+              "displayName": " "
+            },
             {
               "field": {
                 "Measure": {
@@ -42,11 +38,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas A"
+                  "Property": "Periodo A"
                 }
               },
-              "queryRef": "Medidas.Visitas A",
-              "nativeQueryRef": "Visitas A",
+              "queryRef": "Medidas.Periodo A",
+              "nativeQueryRef": "Periodo A",
               "displayName": "Actual"
             },
             {
@@ -57,12 +53,26 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Visitas B"
+                  "Property": "Periodo B"
                 }
               },
-              "queryRef": "Medidas.Visitas B",
-              "nativeQueryRef": "Visitas B",
+              "queryRef": "Medidas.Periodo B",
+              "nativeQueryRef": "Periodo B",
               "displayName": "Anterior"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Cambio"
+                }
+              },
+              "queryRef": "Medidas.Cambio",
+              "nativeQueryRef": "Cambio"
             }
           ]
         }
@@ -74,10 +84,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "EjeComparar"
+                    "Entity": "Cifras"
                   }
                 },
-                "Property": "Día"
+                "Property": "Cifra"
               }
             },
             "direction": "Ascending"
@@ -87,28 +97,17 @@
       }
     },
     "objects": {
-      "valueAxis": [
+      "grid": [
         {
           "properties": {
-            "show": {
+            "gridVertical": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#A3A3A3'"
-                    }
-                  }
-                }
-              }
-            },
-            "gridlineColor": {
+            "gridHorizontalColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -119,27 +118,27 @@
                 }
               }
             },
-            "showAxisTitle": {
+            "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "4D"
                 }
               }
             },
-            "start": {
+            "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "11D"
                 }
               }
             }
           }
         }
       ],
-      "categoryAxis": [
+      "columnHeaders": [
         {
           "properties": {
-            "labelColor": {
+            "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -150,74 +149,89 @@
                 }
               }
             },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#121212'"
+                    }
+                  }
                 }
               }
-            }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
+            },
+            "wordWrap": {
               "expr": {
                 "Literal": {
                   "Value": "true"
                 }
               }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Bottom'"
-                }
-              }
-            },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D4D4D4'"
-                    }
-                  }
-                }
-              }
             }
           }
         }
       ],
-      "dataPoint": [
+      "values": [
         {
           "properties": {
-            "fill": {
+            "fontColorPrimary": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E62E2D'"
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#121212'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#121212'"
                     }
                   }
                 }
               }
             }
-          },
-          "selector": {
-            "metadata": "Medidas.Visitas A"
           }
         },
         {
           "properties": {
-            "fill": {
+            "fontColor": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#F59E0B'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas"
+                        }
+                      },
+                      "Property": "Color cambio"
                     }
                   }
                 }
@@ -225,24 +239,24 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Visitas B"
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Medidas.Cambio"
           }
         }
       ],
-      "lineStyles": [
+      "total": [
         {
           "properties": {
-            "showMarker": {
+            "totals": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "3D"
+                  "Value": "false"
                 }
               }
             }
@@ -264,7 +278,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Día a día'"
+                  "Value": "'Tabla comparativa'"
                 }
               }
             },
@@ -366,7 +380,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Visitas de cada día en los dos periodos'"
+                  "Value": "'Periodo actual frente al anterior'"
                 }
               }
             },

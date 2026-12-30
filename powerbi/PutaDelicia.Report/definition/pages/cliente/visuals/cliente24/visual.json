@@ -38,6 +38,21 @@
                       "Entity": "Calificaciones"
                     }
                   },
+                  "Property": "sede"
+                }
+              },
+              "queryRef": "Calificaciones.sede",
+              "nativeQueryRef": "sede",
+              "displayName": "Sede"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calificaciones"
+                    }
+                  },
                   "Property": "general"
                 }
               },

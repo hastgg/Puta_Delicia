@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "resumen31",
   "position": {
-    "x": 436,
-    "y": 264,
+    "x": 16,
+    "y": 316,
     "z": 3100,
     "height": 300,
     "width": 408,
@@ -76,7 +76,7 @@
                 "Property": "Días sin venir"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ],
         "isDefaultSort": false
@@ -234,7 +234,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sin venir hace 30 días o más'"
+                  "Value": "'A una visita de su siguiente premio'"
                 }
               }
             },
@@ -336,7 +336,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Primero los más recientes'"
+                  "Value": "'Del que lleva más tiempo sin venir al que menos'"
                 }
               }
             },
@@ -374,6 +374,54 @@
   "filterConfig": {
     "filters": [
       {
+        "name": "resumen31m",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Medidas"
+              }
+            },
+            "Property": "Última en la sede"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "Medidas",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "m"
+                        }
+                      },
+                      "Property": "Última en la sede"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
         "name": "resumen31f0",
         "field": {
           "Column": {
@@ -382,7 +430,7 @@
                 "Entity": "Clientes"
               }
             },
-            "Property": "Sin venir 30 días"
+            "Property": "A una visita"
           }
         },
         "type": "Categorical",
@@ -407,7 +455,7 @@
                             "Source": "t"
                           }
                         },
-                        "Property": "Sin venir 30 días"
+                        "Property": "A una visita"
                       }
                     }
                   ],

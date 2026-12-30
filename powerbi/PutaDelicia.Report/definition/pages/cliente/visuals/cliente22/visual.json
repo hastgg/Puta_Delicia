@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "cliente22",
   "position": {
-    "x": 436,
+    "x": 478,
     "y": 854,
     "z": 2200,
     "height": 220,
-    "width": 408,
+    "width": 366,
     "tabOrder": 2200
   },
   "visual": {
@@ -158,6 +158,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Bottom'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },

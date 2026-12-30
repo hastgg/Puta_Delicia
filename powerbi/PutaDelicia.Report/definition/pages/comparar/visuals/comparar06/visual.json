@@ -3,9 +3,9 @@
   "name": "comparar06",
   "position": {
     "x": 16,
-    "y": 150,
+    "y": 148,
     "z": 600,
-    "height": 32,
+    "height": 56,
     "width": 828,
     "tabOrder": 600
   },
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Nota comparación"
+                  "Property": "Conclusión"
                 }
               },
-              "queryRef": "Medidas.Nota comparación",
-              "nativeQueryRef": "Nota comparación"
+              "queryRef": "Medidas.Conclusión",
+              "nativeQueryRef": "Conclusión"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "16D"
                 }
               }
             },
@@ -49,7 +49,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D4D4D4'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }

@@ -40,7 +40,7 @@ table 'Medidas'
 	measure 'Nuevos' = ```
 			VAR i = [Ini]
 			VAR f = [Fin]
-			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), TREATAS(VALUES(Sedes[Sede]), Clientes[primera_sede]), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
 			```
 		formatString: 0
 		displayFolder: Resumen
@@ -125,7 +125,7 @@ table 'Medidas'
 	measure 'Nuevos ant.' = ```
 			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
 			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
-			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), TREATAS(VALUES(Sedes[Sede]), Clientes[primera_sede]), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
 			```
 		formatString: 0
 		displayFolder: Periodo anterior
@@ -210,7 +210,7 @@ table 'Medidas'
 	measure 'Nuevos A' = ```
 			VAR i = [A ini]
 			VAR f = [A fin]
-			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), TREATAS(VALUES(Sedes[Sede]), Clientes[primera_sede]), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
 			```
 		formatString: 0
 		displayFolder: Comparar
@@ -295,7 +295,7 @@ table 'Medidas'
 	measure 'Nuevos B' = ```
 			VAR i = [B ini]
 			VAR f = [B fin]
-			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), TREATAS(VALUES(Sedes[Sede]), Clientes[primera_sede]), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
 			```
 		formatString: 0
 		displayFolder: Comparar
@@ -409,8 +409,50 @@ table 'Medidas'
 		formatString: 0
 		displayFolder: Resumen
 
+	measure 'Es general' = ```
+			SELECTEDVALUE(FiltroSede[Orden], 0) = 0
+			```
+		displayFolder: Sedes
+
 	measure 'Clientes registrados' = ```
-			COUNTROWS(Clientes) + 0
+			IF([Es general], COUNTROWS(Clientes), COUNTROWS(FILTER(Clientes, CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA") > 0))) + 0
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Título clientes' = ```
+			IF([Es general], "Clientes registrados", "Clientes que han venido")
+			```
+		displayFolder: Textos
+
+	measure 'Ha ido a la sede' = ```
+			IF([Es general] || CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA") > 0, 1, 0)
+			```
+		formatString: 0
+		displayFolder: Sedes
+
+	measure 'Última en la sede' = ```
+			IF([Es general] || SELECTEDVALUE(Clientes[ultima_sede]) = SELECTEDVALUE(Sedes[Sede]), 1, 0)
+			```
+		formatString: 0
+		displayFolder: Sedes
+
+	measure 'Primer día' = ```
+			VAR a = CALCULATE(MIN(Clientes[Dia]), TREATAS(VALUES(Sedes[Sede]), Clientes[primera_sede]))
+			VAR b = MIN(Movimientos[Dia])
+			RETURN MINX(FILTER({a, b}, NOT ISBLANK([Value])), [Value])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Sedes
+
+	measure 'Nuevos serie' = ```
+			IF(SELECTEDVALUE(Rango[Rango]) <> "Todo" || [Fin] >= [Primer día], [Nuevos])
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Distintos serie' = ```
+			IF(SELECTEDVALUE(Rango[Rango]) <> "Todo" || [Fin] >= [Primer día], [Distintos])
 			```
 		formatString: 0
 		displayFolder: Resumen
@@ -679,6 +721,63 @@ table 'Medidas'
 			RETURN IF(MAX(Comparaciones[BFin]) < MAX(Comparaciones[BFinPedido]), "Comparación pareja: los primeros " & n & IF(n = 1, " día", " días") & " de cada periodo.", " ")
 			```
 		displayFolder: Comparar
+
+	measure 'Cifra' = ```
+			SWITCH(SELECTEDVALUE(Cifras[Orden]), 1, [Nuevos], 2, [Visitas], 3, [Distintos], 4, [Canjes],
+			    5, ROUND(CALCULATE([Nota media], Aspectos[Aspecto] = "General"), 1), 6, ROUND(CALCULATE([Nota media], Aspectos[Aspecto] = "Servicio"), 1), 7, ROUND(CALCULATE([Nota media], Aspectos[Aspecto] = "Comida"), 1), 8, ROUND(CALCULATE([Nota media], Aspectos[Aspecto] = "Lugar"), 1),
+			    9, ROUND([Tasa de respuesta] * 100, 0))
+			```
+		formatString: 0
+		displayFolder: Sedes
+
+	measure 'Cifra en texto' = ```
+			VAR o = SELECTEDVALUE(Cifras[Orden])
+			VAR v = [Cifra]
+			RETURN IF(o = 10, [Hora más llena], IF(o = 11, [Día más fuerte], IF(o >= 5 && ISBLANK(v), "–",
+			    IF(o <= 4, "" & v, IF(o = 9, v & " %", FORMAT(v, "0.0", "es-CO") & " ★")))))
+			```
+		displayFolder: Sedes
+
+	measure 'Toberín' = ```
+			CALCULATE([Cifra en texto], Sedes[Orden] = 1)
+			```
+		displayFolder: Sedes
+
+	measure 'San Felipe' = ```
+			CALCULATE([Cifra en texto], Sedes[Orden] = 2)
+			```
+		displayFolder: Sedes
+
+	measure 'Campestre Calera' = ```
+			CALCULATE([Cifra en texto], Sedes[Orden] = 3)
+			```
+		displayFolder: Sedes
+
+	measure 'Mejor' = ```
+			VAR ta = FILTER(ADDCOLUMNS(CALCULATETABLE(VALUES(Sedes[Orden]), ALL(Sedes), Sedes[Orden] <= 3), "v", [Cifra]), NOT ISBLANK([v]))
+			VAR ma = MAXX(ta, [v])
+			VAR ga = FILTER(ta, [v] = ma)
+			VAR na = COUNTROWS(ga)
+			VAR sa = IF(na = 3, "Toberín, San Felipe y Campestre Calera", CONCATENATEX(ga, LOOKUPVALUE(Sedes[Nombre], Sedes[Orden], Sedes[Orden]), " y ", Sedes[Orden], ASC))
+			RETURN IF(SELECTEDVALUE(Cifras[Orden]) >= 10 || ISBLANK(na), " ", IF(na = 3, "=", sa))
+			```
+		displayFolder: Sedes
+
+	measure 'Conclusión sedes' = ```
+			VAR tv = FILTER(ADDCOLUMNS(CALCULATETABLE(VALUES(Sedes[Orden]), ALL(Sedes), Sedes[Orden] <= 3), "v", [Visitas]), NOT ISBLANK([v]))
+			VAR mv = MAXX(tv, [v])
+			VAR gv = FILTER(tv, [v] = mv)
+			VAR nv = COUNTROWS(gv)
+			VAR sv = IF(nv = 3, "Toberín, San Felipe y Campestre Calera", CONCATENATEX(gv, LOOKUPVALUE(Sedes[Nombre], Sedes[Orden], Sedes[Orden]), " y ", Sedes[Orden], ASC))
+			VAR tc = FILTER(ADDCOLUMNS(CALCULATETABLE(VALUES(Sedes[Orden]), ALL(Sedes), Sedes[Orden] <= 3), "v", ROUND([General], 1)), NOT ISBLANK([v]))
+			VAR mc = MAXX(tc, [v])
+			VAR gc = FILTER(tc, [v] = mc)
+			VAR nc = COUNTROWS(gc)
+			VAR sc = IF(nc = 3, "Toberín, San Felipe y Campestre Calera", CONCATENATEX(gc, LOOKUPVALUE(Sedes[Nombre], Sedes[Orden], Sedes[Orden]), " y ", Sedes[Orden], ASC))
+			RETURN IF(mv = 0, "Sin visitas en este periodo", IF(nv > 1, "Empate en visitas: ", "Más visitas: ") & sv & " (" & mv & ")")
+			    & IF(nc > 0, " · " & IF(nc > 1, "Empate en calificación: ", "Mejor calificación: ") & sc & " (" & FORMAT(mc, "0.0", "es-CO") & " ★)")
+			```
+		displayFolder: Sedes
 
 	measure 'Veces que ha venido' = ```
 			CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA") + 0
