@@ -1,0 +1,52 @@
+/// Cada nota enviada, separada por aspecto
+table Notas
+	lineageTag: ace42a0b-f789-4c00-96ad-62ac10e68616
+
+	column id
+		dataType: string
+		isHidden
+		lineageTag: 4d37a179-d24f-480f-90a6-2fc8dab04a8d
+		summarizeBy: none
+		sourceColumn: [id]
+
+	column Dia
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: f0a52da6-aab2-491c-9cda-ea0149fc7686
+		summarizeBy: none
+		sourceColumn: [Dia]
+
+	column Aspecto
+		dataType: string
+		isHidden
+		lineageTag: 579980d4-5e13-46ae-a714-5b209045af9b
+		summarizeBy: none
+		sourceColumn: [Aspecto]
+
+	column Nota
+		dataType: double
+		formatString: 0.0
+		lineageTag: 91661b73-2a44-40bf-bd4f-820d36f660bf
+		summarizeBy: none
+		sourceColumn: [Nota]
+
+	column Estrella
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6d1a359f-4dd9-4b53-a6d2-4ae6c0dc8971
+		summarizeBy: none
+		sourceColumn: [Estrella]
+
+	partition Notas = calculated
+		mode: import
+		source =
+				VAR hechas = FILTER(Calificaciones, NOT ISBLANK(Calificaciones[general]))
+				VAR todas = UNION(
+				    SELECTCOLUMNS(hechas, "id", Calificaciones[id] & "", "Dia", Calificaciones[Dia] + 0, "Aspecto", "General", "Nota", Calificaciones[general] + 0),
+				    SELECTCOLUMNS(hechas, "id", Calificaciones[id] & "", "Dia", Calificaciones[Dia] + 0, "Aspecto", "Servicio", "Nota", Calificaciones[servicio] + 0),
+				    SELECTCOLUMNS(hechas, "id", Calificaciones[id] & "", "Dia", Calificaciones[Dia] + 0, "Aspecto", "Comida", "Nota", Calificaciones[comida] + 0),
+				    SELECTCOLUMNS(hechas, "id", Calificaciones[id] & "", "Dia", Calificaciones[Dia] + 0, "Aspecto", "Lugar", "Nota", Calificaciones[lugar] + 0)
+				)
+				RETURN ADDCOLUMNS(FILTER(todas, [Nota] > 0), "Estrella", INT(MIN(5, MAX(1, ROUND([Nota], 0)))))
+

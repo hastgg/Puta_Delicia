@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PutaDelicia"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5d960bc9-5a82-4648-a670-49915ea68a71"
+  }
+}

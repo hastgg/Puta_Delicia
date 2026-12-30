@@ -10,7 +10,8 @@
     "clave": "node scripts/generar-clave.js --agregar",
     "cifrar-env": "dotenvx encrypt",
     "reset-admin": "node scripts/reset-admin.js",
-    "test": "node --test tests/credenciales.test.js tests/servidor.test.js tests/estadisticas.test.js tests/metricas.test.js tests/orden.test.js tests/mapa.test.js tests/dashboard.test.js tests/comparar.test.js tests/cliente.test.js tests/premios.test.js"
+    "recalcular-calif": "node scripts/recalcular-calificaciones.js",
+    "test": "node --test tests/credenciales.test.js tests/servidor.test.js tests/estadisticas.test.js tests/metricas.test.js tests/orden.test.js tests/mapa.test.js tests/dashboard.test.js tests/comparar.test.js tests/cliente.test.js tests/premios.test.js tests/notificaciones.test.js tests/excel.test.js tests/lista-clientes.test.js tests/cache-dashboard.test.js tests/sedes.test.js"
   },
   "engines": {
     "node": ">=18"

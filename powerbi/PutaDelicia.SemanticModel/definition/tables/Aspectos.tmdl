@@ -1,0 +1,22 @@
+table Aspectos
+	lineageTag: 0e18d6a3-3758-40d6-bad5-d30df32f61d7
+
+	column Aspecto
+		dataType: string
+		lineageTag: 6a214636-01a4-4564-8562-1e49a896d246
+		summarizeBy: none
+		sourceColumn: [Aspecto]
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4b660eb-afa1-4d5d-811e-82cc6a82c1ed
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	partition Aspectos = calculated
+		mode: import
+		source = SELECTCOLUMNS({("General", 1), ("Servicio", 2), ("Comida", 3), ("Lugar", 4)}, "Aspecto", [Value1], "Orden", [Value2])
+

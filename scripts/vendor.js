@@ -1,10 +1,5 @@
 'use strict';
-/**
- * Descarga qrcode, jsQR y Chart.js a public/vendor y cambia index.html para cargarlos desde tu propio servidor.
- * Así, si un CDN de terceros se compromete, su código no corre en la página donde el dueño escribe su PIN.
- * Uso (una sola vez, con internet):  npm run vendor
- * (Tailwind por CDN no se puede alojar así: para eso hace falta compilarlo con su CLI.)
- */
+// Descarga qrcode, jsQR y Chart.js a public/vendor: npm run vendor
 const fs = require('fs');
 const path = require('path');
 
@@ -29,4 +24,7 @@ const PUB = path.join(__dirname, '..', 'public');
   }
   fs.writeFileSync(path.join(PUB, 'index.html'), html);
   console.log('Listo: index.html ahora usa public/vendor.');
-})().catch(e => { console.error('❌', e.message); process.exit(1); });
+})().catch(e => {
+  console.error('❌', e.message);
+  process.exit(1);
+});

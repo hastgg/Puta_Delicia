@@ -2,3 +2,8 @@ node_modules
 .env
 .env.keys
 data
+
+# Power BI: datos en caché y archivos con la clave
+powerbi/**/.pbi/
+*.pbix
+powerbi/**/expressions.tmdl

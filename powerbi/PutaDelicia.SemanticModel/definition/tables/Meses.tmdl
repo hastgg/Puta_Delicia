@@ -1,0 +1,34 @@
+/// Últimos 12 meses
+table Meses
+	lineageTag: a98797a0-2996-448f-8782-616c3432fc5f
+
+	column Mes
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: e3c43c55-a643-43cc-b21c-4fedb32bf3fa
+		summarizeBy: none
+		sourceColumn: [Mes]
+
+	column MesFin
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: dc03a09c-a40f-4e99-9b28-3d4e27f43324
+		summarizeBy: none
+		sourceColumn: [MesFin]
+
+	column 'Mes corto'
+		dataType: string
+		lineageTag: cd56b278-bc88-45ad-a3a7-03295f04adae
+		summarizeBy: none
+		sourceColumn: [Mes corto]
+		sortByColumn: Mes
+
+	partition Meses = calculated
+		mode: import
+		source =
+				VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+				RETURN SELECTCOLUMNS(GENERATESERIES(0, 11), "Mes", EOMONTH(h, -[Value] - 1) + 1, "MesFin", EOMONTH(h, -[Value]),
+				    "Mes corto", SUBSTITUTE(FORMAT(EOMONTH(h, -[Value]), "mmm yy", "es-CO"), ".", ""))
+

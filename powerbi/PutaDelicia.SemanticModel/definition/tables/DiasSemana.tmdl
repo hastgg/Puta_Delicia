@@ -1,0 +1,33 @@
+table DiasSemana
+	lineageTag: a21ee9bb-7a3f-438a-9194-ae9f9659bca2
+
+	column DiaSemana
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f8f9216f-a433-490f-bb09-b8f2dfa98222
+		summarizeBy: none
+		sourceColumn: [DiaSemana]
+
+	column Día
+		dataType: string
+		lineageTag: 2914637b-ddf9-4cc6-b7d4-827e28de565e
+		summarizeBy: none
+		sourceColumn: [Día]
+		sortByColumn: DiaSemana
+
+	column 'Día largo'
+		dataType: string
+		isHidden
+		lineageTag: a3184d14-5bcb-405b-88cc-58814036f54c
+		summarizeBy: none
+		sourceColumn: [Día largo]
+		sortByColumn: DiaSemana
+
+	partition DiasSemana = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    {(0, "Lun", "Lunes"), (1, "Mar", "Martes"), (2, "Mié", "Miércoles"), (3, "Jue", "Jueves"), (4, "Vie", "Viernes"), (5, "Sáb", "Sábado"), (6, "Dom", "Domingo")},
+				    "DiaSemana", [Value1], "Día", [Value2], "Día largo", [Value3])
+

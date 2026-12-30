@@ -1,0 +1,54 @@
+/// Días o meses de cada periodo
+table EjeSerie
+	lineageTag: b85898e4-4a24-4522-9e4d-fe3c9e49ed62
+
+	column Rango
+		dataType: string
+		isHidden
+		lineageTag: 9dd4fdbf-9273-43e7-b7ed-ad9706ac6949
+		summarizeBy: none
+		sourceColumn: [Rango]
+
+	column Clave
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: f8b1906c-b89d-4557-b35f-da497a2b17cd
+		summarizeBy: none
+		sourceColumn: [Clave]
+
+	column Desde
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 223ead7f-c511-4e97-b34f-5b88117e1d61
+		summarizeBy: none
+		sourceColumn: [Desde]
+
+	column Hasta
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: e87f0978-59b1-4530-b421-372569f15f78
+		summarizeBy: none
+		sourceColumn: [Hasta]
+
+	column Fecha
+		dataType: string
+		lineageTag: 398f350d-6983-4ddd-b1c0-3e55302a7243
+		summarizeBy: none
+		sourceColumn: [Fecha]
+		sortByColumn: Clave
+
+	partition EjeSerie = calculated
+		mode: import
+		source =
+				VAR rangos = SELECTCOLUMNS(Rango, "Rango", Rango[Rango] & "", "i", Rango[RIni], "f", Rango[RFin])
+				VAR dias = SELECTCOLUMNS(CALENDAR(MIN(Rango[RIni]), MAX(Rango[RFin])), "d", [Date])
+				VAR cruce = FILTER(CROSSJOIN(rangos, dias), [d] >= [i] && [d] <= [f])
+				VAR conClave = ADDCOLUMNS(cruce, "PorMes", INT([f]) - INT([i]) + 1 > 62, "Clave", IF(INT([f]) - INT([i]) + 1 > 62, DATE(YEAR([d]), MONTH([d]), 1), [d]))
+				VAR grupos = GROUPBY(conClave, [Rango], [Clave], [PorMes], "Desde", MINX(CURRENTGROUP(), [d]), "Hasta", MAXX(CURRENTGROUP(), [d]))
+				RETURN
+				SELECTCOLUMNS(grupos, "Rango", [Rango], "Clave", [Clave], "Desde", [Desde], "Hasta", [Hasta],
+				    "Fecha", SUBSTITUTE(FORMAT([Clave], IF([PorMes], "mmm yy", "d mmm"), "es-CO"), ".", ""))
+

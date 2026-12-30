@@ -1,9 +1,5 @@
 'use strict';
-/**
- * Pruebas de lib/estadisticas.js (los números del panel del dueño).
- * Son funciones puras: no necesitan Mongo ni servidor. Los casos más delicados son los de la medianoche de Bogotá (UTC-5),
- * donde un dato a las 11:59 p. m. y otro a las 12:00 a. m. deben caer en días distintos.
- */
+// Cálculos del panel
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../lib/estadisticas');
@@ -18,7 +14,8 @@ test('ymdDe y horaDe: el día cambia a las 5:00 UTC (medianoche de Bogotá)', ()
   assert.equal(E.horaDe(d('2026-11-18T04:59:59Z')), 23);
   assert.equal(E.ymdDe(d('2026-11-18T05:00:00Z')), '2026-11-18');
   assert.equal(E.horaDe(d('2026-11-18T05:00:00Z')), 0);
-  assert.equal(E.horaDe(d('2026-11-18T17:30:00Z')), 12);               // mediodía local
+  // mediodía local
+  assert.equal(E.horaDe(d('2026-11-18T17:30:00Z')), 12);
 });
 
 test('ymdDe: el cambio de año también respeta la hora de Bogotá', () => {
@@ -39,8 +36,10 @@ test('inicioDia: es la medianoche de Bogotá (5:00 UTC)', () => {
 test('sumarDias: cruza mes, año y febrero bisiesto', () => {
   assert.equal(E.sumarDias('2026-11-30', 1), '2026-12-01');
   assert.equal(E.sumarDias('2026-12-31', 1), '2027-01-01');
-  assert.equal(E.sumarDias('2028-02-28', 1), '2028-02-29');             // 2028 es bisiesto
-  assert.equal(E.sumarDias('2026-02-28', 1), '2026-03-01');             // 2026 no
+  // 2028 es bisiesto
+  assert.equal(E.sumarDias('2028-02-28', 1), '2028-02-29');
+  // 2026 no
+  assert.equal(E.sumarDias('2026-02-28', 1), '2026-03-01');
   assert.equal(E.sumarDias('2026-03-01', -1), '2026-02-28');
   assert.equal(E.sumarDias('2026-11-18', 0), '2026-11-18');
   assert.equal(E.sumarDias('2026-11-18', -6), '2026-11-12');
@@ -48,7 +47,19 @@ test('sumarDias: cruza mes, año y febrero bisiesto', () => {
 
 test('ymdValido: acepta fechas reales y rechaza todo lo demás', () => {
   for (const ok of ['2026-11-18', '2028-02-29', '2026-12-31']) assert.equal(E.ymdValido(ok), true, ok);
-  for (const mal of ['2026-02-29', '2026-13-01', '2026-11-31', '2026-00-10', '26-11-18', '2026-1-1', '2026-11-18T00:00', '', null, undefined, 20261118])
+  for (const mal of [
+    '2026-02-29',
+    '2026-13-01',
+    '2026-11-31',
+    '2026-00-10',
+    '26-11-18',
+    '2026-1-1',
+    '2026-11-18T00:00',
+    '',
+    null,
+    undefined,
+    20261118,
+  ])
     assert.equal(E.ymdValido(mal), false, String(mal));
 });
 
@@ -61,9 +72,12 @@ test('periodo: día', () => {
 test('periodo: la semana va de lunes a domingo', () => {
   // 2026-11-18 es miércoles
   assert.deepEqual(E.periodo('semana', '2026-11-18'), { ini: '2026-11-16', fin: '2026-11-22' });
-  assert.deepEqual(E.periodo('semana', '2026-11-16'), { ini: '2026-11-16', fin: '2026-11-22' });   // lunes
-  assert.deepEqual(E.periodo('semana', '2026-11-22'), { ini: '2026-11-16', fin: '2026-11-22' });   // domingo: pertenece a la semana que termina
-  assert.deepEqual(E.periodo('semana', '2026-11-23'), { ini: '2026-11-23', fin: '2026-11-29' });   // el lunes siguiente abre otra
+  // lunes
+  assert.deepEqual(E.periodo('semana', '2026-11-16'), { ini: '2026-11-16', fin: '2026-11-22' });
+  // domingo: pertenece a la semana que termina
+  assert.deepEqual(E.periodo('semana', '2026-11-22'), { ini: '2026-11-16', fin: '2026-11-22' });
+  // el lunes siguiente abre otra
+  assert.deepEqual(E.periodo('semana', '2026-11-23'), { ini: '2026-11-23', fin: '2026-11-29' });
 });
 
 test('periodo: una semana puede cruzar de mes y de año', () => {
@@ -87,7 +101,12 @@ test('periodo: año', () => {
 test('claves por día: incluye los dos extremos y cruza meses cortos', () => {
   assert.deepEqual(E.claves('2026-11-16', '2026-11-18', 'dia'), ['2026-11-16', '2026-11-17', '2026-11-18']);
   assert.deepEqual(E.claves('2026-11-18', '2026-11-18', 'dia'), ['2026-11-18']);
-  assert.deepEqual(E.claves('2026-02-27', '2026-03-02', 'dia'), ['2026-02-27', '2026-02-28', '2026-03-01', '2026-03-02']);
+  assert.deepEqual(E.claves('2026-02-27', '2026-03-02', 'dia'), [
+    '2026-02-27',
+    '2026-02-28',
+    '2026-03-01',
+    '2026-03-02',
+  ]);
 });
 
 test('claves por mes: un mes, cambio de año y los 12 meses del rango «12 meses»', () => {
@@ -103,10 +122,16 @@ test('claves por mes: un mes, cambio de año y los 12 meses del rango «12 meses
 
 test('calcular sin datos: todo en cero, serie completa y sin promedios', () => {
   const r = E.calcular({ ini: '2026-11-16', fin: '2026-11-18' });
-  assert.equal(r.registros, 0); assert.equal(r.visitas, 0); assert.equal(r.unicos, 0); assert.equal(r.canjes, 0);
+  assert.equal(r.registros, 0);
+  assert.equal(r.visitas, 0);
+  assert.equal(r.unicos, 0);
+  assert.equal(r.canjes, 0);
   assert.equal(r.horas.length, 24);
   assert.ok(r.horas.every(h => h === 0));
-  assert.deepEqual(r.serie.map(s => s.k), ['2026-11-16', '2026-11-17', '2026-11-18']);
+  assert.deepEqual(
+    r.serie.map(s => s.k),
+    ['2026-11-16', '2026-11-17', '2026-11-18'],
+  );
   assert.ok(r.serie.every(s => s.registros === 0 && s.visitas === 0 && s.unicos === 0));
   assert.equal(r.calif.n, 0);
   for (const c of ['general', 'servicio', 'comida', 'lugar']) assert.equal(r.calif[c], null, c);
@@ -116,43 +141,72 @@ test('calcular sin datos: todo en cero, serie completa y sin promedios', () => {
 
 test('calcular: las 11:59 p. m. y las 12:00 a. m. de Bogotá caen en días y horas distintos', () => {
   const r = E.calcular({
-    ini: '2026-11-17', fin: '2026-11-18',
+    ini: '2026-11-17',
+    fin: '2026-11-18',
     visitas: [
-      { fecha: d('2026-11-18T04:59:59Z'), id: 'a' },      // 17 nov 11:59 p. m.
-      { fecha: d('2026-11-18T05:00:00Z'), id: 'a' },      // 18 nov 12:00 a. m.
-      { fecha: d('2026-11-18T05:30:00Z'), id: 'b' },      // 18 nov 12:30 a. m.
-      { fecha: d('2026-11-18T15:00:00Z'), id: 'a' },      // 18 nov 10:00 a. m.
+      // 17 nov 11:59 p. m.
+      { fecha: d('2026-11-18T04:59:59Z'), id: 'a' },
+      // 18 nov 12:00 a. m.
+      { fecha: d('2026-11-18T05:00:00Z'), id: 'a' },
+      // 18 nov 12:30 a. m.
+      { fecha: d('2026-11-18T05:30:00Z'), id: 'b' },
+      // 18 nov 10:00 a. m.
+      { fecha: d('2026-11-18T15:00:00Z'), id: 'a' },
     ],
     registros: [{ fecha_registro: d('2026-11-18T04:59:59Z') }, { fecha_registro: d('2026-11-18T05:00:00Z') }],
   });
   assert.equal(r.visitas, 4);
-  assert.equal(r.unicos, 2);                               // a y b
+  // a y b
+  assert.equal(r.unicos, 2);
   assert.equal(r.registros, 2);
   const [dia17, dia18] = r.serie;
   assert.deepEqual([dia17.visitas, dia17.unicos, dia17.registros], [1, 1, 1]);
-  assert.deepEqual([dia18.visitas, dia18.unicos, dia18.registros], [3, 2, 1]);      // «a» visitó 2 veces el 18 pero cuenta 1 como distinto
+  // «a» visitó 2 veces el 18 pero cuenta 1 como distinto
+  assert.deepEqual([dia18.visitas, dia18.unicos, dia18.registros], [3, 2, 1]);
   assert.equal(r.horas[23], 1);
   assert.equal(r.horas[0], 2);
   assert.equal(r.horas[10], 1);
-  assert.equal(suma(r.horas, x => x), 4);
+  assert.equal(
+    suma(r.horas, x => x),
+    4,
+  );
 });
 
 test('calcular por mes: agrupa por mes y el cliente que vuelve cuenta una vez por mes', () => {
   const r = E.calcular({
-    ini: '2026-10-01', fin: '2026-11-18', bucket: 'mes',
+    ini: '2026-10-01',
+    fin: '2026-11-18',
+    bucket: 'mes',
     visitas: [
-      { fecha: d('2026-11-01T04:00:00Z'), id: 'a' },      // 31 oct 11:00 p. m. → octubre
-      { fecha: d('2026-11-01T05:00:00Z'), id: 'a' },      // 1 nov 12:00 a. m. → noviembre
+      // 31 oct 11:00 p. m. → octubre
+      { fecha: d('2026-11-01T04:00:00Z'), id: 'a' },
+      // 1 nov 12:00 a. m. → noviembre
+      { fecha: d('2026-11-01T05:00:00Z'), id: 'a' },
     ],
   });
-  assert.deepEqual(r.serie.map(s => s.k), ['2026-10', '2026-11']);
-  assert.deepEqual(r.serie.map(s => s.visitas), [1, 1]);
-  assert.deepEqual(r.serie.map(s => s.unicos), [1, 1]);
-  assert.equal(r.unicos, 1);                               // en total es un solo cliente
+  assert.deepEqual(
+    r.serie.map(s => s.k),
+    ['2026-10', '2026-11'],
+  );
+  assert.deepEqual(
+    r.serie.map(s => s.visitas),
+    [1, 1],
+  );
+  assert.deepEqual(
+    r.serie.map(s => s.unicos),
+    [1, 1],
+  );
+  // en total es un solo cliente
+  assert.equal(r.unicos, 1);
 });
 
 test('calcular: un dato fuera del rango no rompe la serie', () => {
-  const r = E.calcular({ ini: '2026-11-16', fin: '2026-11-18', visitas: [{ fecha: d('2026-11-25T15:00:00Z'), id: 'z' }], registros: [{ fecha_registro: d('2026-11-01T15:00:00Z') }] });
+  const r = E.calcular({
+    ini: '2026-11-16',
+    fin: '2026-11-18',
+    visitas: [{ fecha: d('2026-11-25T15:00:00Z'), id: 'z' }],
+    registros: [{ fecha_registro: d('2026-11-01T15:00:00Z') }],
+  });
   assert.equal(r.serie.length, 3);
   assert.ok(r.serie.every(s => s.visitas === 0 && s.registros === 0));
 });
@@ -162,17 +216,33 @@ test('calcular: los canjes pasan tal cual', () => {
 });
 
 test('calcular: las sumas de la serie y de las horas cuadran con los totales (datos variados)', () => {
-  let semilla = 12345;                                      // generador fijo: la prueba da siempre lo mismo
-  const azar = n => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla % n; };
-  const ini = '2026-11-01', fin = '2026-11-30', t0 = E.inicioDia(ini).getTime(), t1 = E.inicioDia(E.sumarDias(fin, 1)).getTime();
+  // generador fijo: la prueba da siempre lo mismo
+  let semilla = 12345;
+  const azar = n => {
+    semilla = (semilla * 1103515245 + 12345) % 2147483648;
+    return semilla % n;
+  };
+  const ini = '2026-11-01';
+  const fin = '2026-11-30';
+  const t0 = E.inicioDia(ini).getTime();
+  const t1 = E.inicioDia(E.sumarDias(fin, 1)).getTime();
   const enRango = () => new Date(t0 + azar(t1 - t0 - 1));
   const visitas = Array.from({ length: 500 }, () => ({ fecha: enRango(), id: 'c' + azar(40) }));
   const registros = Array.from({ length: 80 }, () => ({ fecha_registro: enRango() }));
   const r = E.calcular({ ini, fin, visitas, registros });
   assert.equal(r.serie.length, 30);
-  assert.equal(suma(r.serie, s => s.visitas), 500);
-  assert.equal(suma(r.serie, s => s.registros), 80);
-  assert.equal(suma(r.horas, x => x), 500);
+  assert.equal(
+    suma(r.serie, s => s.visitas),
+    500,
+  );
+  assert.equal(
+    suma(r.serie, s => s.registros),
+    80,
+  );
+  assert.equal(
+    suma(r.horas, x => x),
+    500,
+  );
   assert.equal(r.unicos, new Set(visitas.map(v => v.id)).size);
   assert.ok(r.serie.every(s => s.unicos <= s.visitas));
   assert.ok(r.unicos <= r.visitas);
@@ -187,9 +257,11 @@ test('calificaciones: promedios, distribución y tasa de respuesta', () => {
   const cals = [
     { estado: 'CALIFICADA', general: 5, servicio: 5, comida: 5, lugar: 4 },
     { estado: 'CALIFICADA', general: 4, servicio: 4, comida: 5, lugar: 5 },
-    { estado: 'PENDIENTE', vence: en(3600000) },                 // aún puede calificar: no cuenta como «no calificó»
+    // aún puede calificar: no cuenta como «no calificó»
+    { estado: 'PENDIENTE', vence: en(3600000) },
     { estado: 'NO_CALIFICO', vence: en(-86400000) },
-    { estado: 'PENDIENTE', vence: en(-3600000) },                // venció: ya cuenta como «no calificó»
+    // venció: ya cuenta como «no calificó»
+    { estado: 'PENDIENTE', vence: en(-3600000) },
   ];
   const { calif } = E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA });
   assert.equal(calif.n, 2);
@@ -197,7 +269,8 @@ test('calificaciones: promedios, distribución y tasa de respuesta', () => {
   assert.equal(calif.servicio, 4.5);
   assert.equal(calif.comida, 5);
   assert.equal(calif.lugar, 4.5);
-  assert.equal(calif.tasa_respuesta, 0.5);                       // 2 calificadas de 4 vencidas (la pendiente vigente se excluye)
+  // 2 calificadas de 4 vencidas (la pendiente vigente se excluye)
+  assert.equal(calif.tasa_respuesta, 0.5);
   assert.deepEqual(calif.dist.general, [0, 0, 0, 1, 1]);
   assert.deepEqual(calif.dist.servicio, [0, 0, 0, 1, 1]);
   assert.deepEqual(calif.dist.comida, [0, 0, 0, 0, 2]);
@@ -206,10 +279,16 @@ test('calificaciones: promedios, distribución y tasa de respuesta', () => {
 
 test('calificaciones: la tasa se redondea a 3 decimales', () => {
   const cals = [
-    { estado: 'CALIFICADA', general: 5 }, { estado: 'CALIFICADA', general: 4 },
-    { estado: 'NO_CALIFICO', vence: en(-1000) }, { estado: 'PENDIENTE', vence: en(60000) },
+    { estado: 'CALIFICADA', general: 5 },
+    { estado: 'CALIFICADA', general: 4 },
+    { estado: 'NO_CALIFICO', vence: en(-1000) },
+    { estado: 'PENDIENTE', vence: en(60000) },
   ];
-  assert.equal(E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta, 0.667);   // 2 de 3
+  // 2 de 3
+  assert.equal(
+    E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta,
+    0.667,
+  );
 });
 
 test('calificaciones: si solo hay pendientes vigentes, la tasa es null (sin dividir entre cero)', () => {
@@ -220,13 +299,27 @@ test('calificaciones: si solo hay pendientes vigentes, la tasa es null (sin divi
 });
 
 test('calificaciones: una pendiente que vence justo ahora ya cuenta como vencida', () => {
-  const cals = [{ estado: 'CALIFICADA', general: 5 }, { estado: 'PENDIENTE', vence: AHORA }];
-  assert.equal(E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta, 0.5);     // 1 de 2
+  const cals = [
+    { estado: 'CALIFICADA', general: 5 },
+    { estado: 'PENDIENTE', vence: AHORA },
+  ];
+  // 1 de 2
+  assert.equal(
+    E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta,
+    0.5,
+  );
 });
 
 test('calificaciones: «vence» puede venir como texto ISO (así llega de Mongo/JSON)', () => {
-  const cals = [{ estado: 'PENDIENTE', vence: en(60000).toISOString() }, { estado: 'CALIFICADA', general: 4 }];
-  assert.equal(E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta, 1);       // la pendiente vigente no cuenta
+  const cals = [
+    { estado: 'PENDIENTE', vence: en(60000).toISOString() },
+    { estado: 'CALIFICADA', general: 4 },
+  ];
+  // la pendiente vigente no cuenta
+  assert.equal(
+    E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA }).calif.tasa_respuesta,
+    1,
+  );
 });
 
 test('calificaciones: el promedio se redondea a 2 decimales', () => {
@@ -237,13 +330,21 @@ test('calificaciones: el promedio se redondea a 2 decimales', () => {
 test('calificaciones: valores raros se acomodan en 1–5 y los no numéricos se ignoran', () => {
   const cals = [0.4, 6, 3.4, 4.5].map(general => ({ estado: 'CALIFICADA', general }));
   const { calif } = E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA });
-  assert.deepEqual(calif.dist.general, [1, 0, 1, 0, 2]);          // 0.4→1, 6→5, 3.4→3, 4.5→5
-  const malas = [{ estado: 'CALIFICADA', general: 'abc' }, { estado: 'CALIFICADA', general: NaN }, { estado: 'CALIFICADA', general: null }];
+  // 0.4→1, 6→5, 3.4→3, 4.5→5
+  assert.deepEqual(calif.dist.general, [1, 0, 1, 0, 2]);
+  const malas = [
+    { estado: 'CALIFICADA', general: 'abc' },
+    { estado: 'CALIFICADA', general: NaN },
+    { estado: 'CALIFICADA', general: null },
+  ];
   assert.equal(E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals: malas, ahora: AHORA }).calif.n, 0);
 });
 
 test('calificaciones: si falta un aspecto, el promedio usa solo los que sí lo traen', () => {
-  const cals = [{ estado: 'CALIFICADA', general: 5, servicio: 5 }, { estado: 'CALIFICADA', general: 3 }];
+  const cals = [
+    { estado: 'CALIFICADA', general: 5, servicio: 5 },
+    { estado: 'CALIFICADA', general: 3 },
+  ];
   const { calif } = E.calcular({ ini: '2026-11-18', fin: '2026-11-18', cals, ahora: AHORA });
   assert.equal(calif.general, 4);
   assert.equal(calif.servicio, 5);
@@ -254,7 +355,14 @@ test('calificaciones: si falta un aspecto, el promedio usa solo los que sí lo t
 
 test('resumenCalificaciones: promedios, y solo los comentarios que traen texto', () => {
   const r = E.resumenCalificaciones([
-    { fecha: d('2026-11-17T20:00:00Z'), general: 5, servicio: 5, comida: 4, lugar: 5, comentario: '  Buenísimo  ' },
+    {
+      fecha: d('2026-11-17T20:00:00Z'),
+      general: 5,
+      servicio: 5,
+      comida: 4,
+      lugar: 5,
+      comentario: '  Buenísimo  ',
+    },
     { fecha: d('2026-11-16T20:00:00Z'), general: 3, comentario: '   ' },
     { fecha: d('2026-11-15T20:00:00Z'), general: 4 },
     { estado: 'PENDIENTE', vence: en(60000) },

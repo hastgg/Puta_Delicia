@@ -1,0 +1,44 @@
+relationship Movimientos_id
+	fromColumn: Movimientos.id
+	toColumn: Clientes.id
+
+relationship Calificaciones_id
+	fromColumn: Calificaciones.id
+	toColumn: Clientes.id
+
+relationship Platos_id
+	fromColumn: Platos.id
+	toColumn: Clientes.id
+
+relationship Notas_id
+	fromColumn: Notas.id
+	toColumn: Clientes.id
+
+relationship Referidos_quien_refirio_id
+	fromColumn: Referidos.quien_refirio_id
+	toColumn: Clientes.id
+
+relationship Movimientos_Hora
+	fromColumn: Movimientos.Hora
+	toColumn: Horas.Hora
+
+relationship Movimientos_DiaSemana
+	fromColumn: Movimientos.DiaSemana
+	toColumn: DiasSemana.DiaSemana
+
+relationship Notas_Aspecto
+	fromColumn: Notas.Aspecto
+	toColumn: Aspectos.Aspecto
+
+relationship Notas_Estrella
+	fromColumn: Notas.Estrella
+	toColumn: Estrellas.Estrella
+
+relationship EjeSerie_Rango
+	fromColumn: EjeSerie.Rango
+	toColumn: Rango.Rango
+
+relationship EjeComparar_Comparar
+	fromColumn: EjeComparar.Comparar
+	toColumn: Comparaciones.Comparar
+

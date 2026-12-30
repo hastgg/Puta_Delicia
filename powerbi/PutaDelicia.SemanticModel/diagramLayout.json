@@ -1,0 +1,256 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 2865.4835776235959,
+            "y": 275.26271737550121
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "c42e4afa-69aa-4b88-9698-bab0f5402273",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.027512013415844,
+            "y": 89.354421872553417
+          },
+          "nodeIndex": "Aspectos",
+          "nodeLineageTag": "0e18d6a3-3758-40d6-bad5-d30df32f61d7",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 620.43673137736539,
+            "y": 504.52543475100242
+          },
+          "nodeIndex": "Calificaciones",
+          "nodeLineageTag": "6f312fca-bbd3-4a01-acb5-d4f31c9ca1f6",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3149.4835776235959,
+            "y": 349.26271737550121
+          },
+          "nodeIndex": "Cifras",
+          "nodeLineageTag": "905f6a84-25dc-4c64-9534-acd8af3c9d85",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 793.277357322972,
+            "y": 150.82088718474114
+          },
+          "nodeIndex": "Clientes",
+          "nodeLineageTag": "30994de1-aa4d-4bb4-bc90-902642cc3b11",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2063.4835776235959,
+            "y": 251.26271737550121
+          },
+          "nodeIndex": "Comparaciones",
+          "nodeLineageTag": "24a73a14-de41-4461-be13-45b1415eb7a6",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1495.4256429574023,
+            "y": -50
+          },
+          "nodeIndex": "DiasSemana",
+          "nodeLineageTag": "a21ee9bb-7a3f-438a-9194-ae9f9659bca2",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1779.4835776235957,
+            "y": 275.26271737550121
+          },
+          "nodeIndex": "EjeComparar",
+          "nodeLineageTag": "038de003-9f22-49a5-af50-3b2d9c1b17f3",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2631.4835776235959,
+            "y": 275.26271737550121
+          },
+          "nodeIndex": "EjeSerie",
+          "nodeLineageTag": "b85898e4-4a24-4522-9e4d-fe3c9e49ed62",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 417.30395191979824
+          },
+          "nodeIndex": "Estrellas",
+          "nodeLineageTag": "9f3998d3-5091-42f0-8563-fb6fb1ca2b05",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1495.4835776235955,
+            "y": 347.0339086112549
+          },
+          "nodeIndex": "Horas",
+          "nodeLineageTag": "e96d0746-6316-4057-80a0-2b03f68c5246",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3433.4835776235959,
+            "y": 361.26271737550121
+          },
+          "nodeIndex": "Info",
+          "nodeLineageTag": "8d3ef7c8-5871-4e23-9588-616da9fb1734",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3717.4835776235959,
+            "y": 349.26271737550121
+          },
+          "nodeIndex": "Meses",
+          "nodeLineageTag": "a98797a0-2996-448f-8782-616c3432fc5f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1208.3976283786822,
+            "y": 154.76211480872507
+          },
+          "nodeIndex": "Movimientos",
+          "nodeLineageTag": "ccbf7969-0b09-4cdc-93e4-ae481fa24daf",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.08149216573906,
+            "y": 251.28694458309133
+          },
+          "nodeIndex": "Notas",
+          "nodeLineageTag": "ace42a0b-f789-4c00-96ad-62ac10e68616",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 978.16452929155753,
+            "y": 503.89935447399546
+          },
+          "nodeIndex": "Platos",
+          "nodeLineageTag": "4b6eb01d-def8-42a6-bb34-85a72d38f9a3",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2347.4835776235959,
+            "y": 287.26271737550121
+          },
+          "nodeIndex": "Rango",
+          "nodeLineageTag": "227c9f91-e91e-43fd-a06e-4ea6e2508e8c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 507.603948250755,
+            "y": -34.745380576522507
+          },
+          "nodeIndex": "Referidos",
+          "nodeLineageTag": "c68b7073-6404-4ed4-9a99-0cc9096dcbad",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

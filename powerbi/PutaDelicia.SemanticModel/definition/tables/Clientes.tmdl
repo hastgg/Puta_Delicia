@@ -1,0 +1,148 @@
+/// Un cliente por fila, sin datos de contacto
+table Clientes
+	lineageTag: 30994de1-aa4d-4bb4-bc90-902642cc3b11
+
+	column id
+		dataType: string
+		lineageTag: a36a602f-538b-4399-9a69-7cd68527023a
+		summarizeBy: none
+		sourceColumn: id
+
+	column nombre
+		dataType: string
+		lineageTag: 4463643a-33a6-47b2-9324-b49fe5c02094
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column puntos
+		dataType: int64
+		formatString: 0
+		lineageTag: a275c2a3-1d78-41b4-8a67-ff6995ff326c
+		summarizeBy: none
+		sourceColumn: puntos
+
+	column premio_listo
+		dataType: string
+		lineageTag: bcf992b6-e924-41fe-ae29-9add9d5ec3f1
+		summarizeBy: none
+		sourceColumn: premio_listo
+
+	column canjes
+		dataType: int64
+		formatString: 0
+		lineageTag: 723ab07e-21e2-4efc-ba57-3fb0254c0025
+		summarizeBy: none
+		sourceColumn: canjes
+
+	column vip
+		dataType: string
+		lineageTag: 63b83330-8a89-4a26-add6-cc78a11bd4c5
+		summarizeBy: none
+		sourceColumn: vip
+
+	column visitas_vip
+		dataType: int64
+		formatString: 0
+		lineageTag: 4797e715-4dce-429d-a4a6-c86192710e82
+		summarizeBy: none
+		sourceColumn: visitas_vip
+
+	column codigo_ref
+		dataType: string
+		lineageTag: 802b22a5-71dc-4613-9bc3-ad11aa880db2
+		summarizeBy: none
+		sourceColumn: codigo_ref
+
+	column veces_compartio
+		dataType: int64
+		formatString: 0
+		lineageTag: d65c8229-9857-46c4-806c-951503a80186
+		summarizeBy: none
+		sourceColumn: veces_compartio
+
+	column referido_por_id
+		dataType: string
+		lineageTag: 804a82f1-4a46-4c36-b76f-b8c4d0dc1b9b
+		summarizeBy: none
+		sourceColumn: referido_por_id
+
+	column referido_via
+		dataType: string
+		lineageTag: a0647535-3331-4689-82a7-f5f3c2b2d92e
+		summarizeBy: none
+		sourceColumn: referido_via
+
+	column fecha_referido
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 0ee51b9e-a683-47f6-9445-1e5358b1566b
+		summarizeBy: none
+		sourceColumn: fecha_referido
+
+	column fecha_registro
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 250fd5eb-14aa-4784-9ae4-96b1764f283d
+		summarizeBy: none
+		sourceColumn: fecha_registro
+
+	column ultima_visita
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: a9e6148b-d941-48f1-ae00-ae5e06b0e5e1
+		summarizeBy: none
+		sourceColumn: ultima_visita
+
+	column acepta_notificaciones
+		dataType: string
+		lineageTag: 76cb1d1a-2e4c-4436-92a7-f7454cc4df78
+		summarizeBy: none
+		sourceColumn: acepta_notificaciones
+
+	column Dia
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: a5f0a5e8-a945-4ff0-b8e5-b0507e58bbef
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Cliente = Clientes[nombre] & " (" & Clientes[id] & ")"
+		dataType: string
+		lineageTag: 01d37457-59c6-419f-bab6-6f88a7f0722b
+		summarizeBy: none
+
+	column 'Días sin venir' =
+			VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+			VAR u = Clientes[ultima_visita]
+			RETURN IF(NOT ISBLANK(u), INT(h) - INT(u))
+		dataType: int64
+		formatString: 0
+		lineageTag: 969dd0da-bb1f-40d5-8bf0-2ea0544fef39
+		summarizeBy: none
+
+	column 'A una visita' = IF(Clientes[puntos] IN {3, 6, 9} && Clientes[premio_listo] <> "SI", "SI", "NO")
+		dataType: string
+		lineageTag: 6876526a-ba58-43d8-b204-6b09db70f6c9
+		summarizeBy: none
+
+	column 'Sin venir 30 días' = IF(NOT ISBLANK(Clientes[ultima_visita]) && Clientes[Días sin venir] >= 30, "SI", "NO")
+		dataType: string
+		lineageTag: 293cf6cf-d4ba-462c-ad3e-c23560b10565
+		summarizeBy: none
+
+	partition Clientes = m
+		mode: import
+		source =
+				let
+				    Datos = LeerTabla("clientes"),
+				    Tipos = Table.TransformColumnTypes(Datos, {{"id", type text}, {"nombre", type text}, {"puntos", Int64.Type}, {"premio_listo", type text}, {"canjes", Int64.Type}, {"vip", type text}, {"visitas_vip", Int64.Type}, {"codigo_ref", type text}, {"veces_compartio", Int64.Type}, {"referido_por_id", type text}, {"referido_via", type text}, {"fecha_referido", type datetime}, {"fecha_registro", type datetime}, {"ultima_visita", type datetime}, {"acepta_notificaciones", type text}}, "en-US"),
+				    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha_registro] = null then null else Date.From([fecha_registro]), type date)
+				in
+				    Dia
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

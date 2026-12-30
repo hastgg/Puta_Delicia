@@ -1,0 +1,36 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-CO
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Clientes","Movimientos","Calificaciones","Platos","Referidos","Info","UrlWeb","TokenBI","LeerTabla"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Medidas
+ref table Clientes
+ref table Movimientos
+ref table Calificaciones
+ref table Platos
+ref table Referidos
+ref table Notas
+ref table Info
+ref table Rango
+ref table EjeSerie
+ref table Horas
+ref table DiasSemana
+ref table Estrellas
+ref table Aspectos
+ref table Meses
+ref table Comparaciones
+ref table EjeComparar
+ref table Cifras
+
+ref cultureInfo es-CO
+
