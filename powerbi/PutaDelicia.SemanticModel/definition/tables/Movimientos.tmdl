@@ -1,0 +1,77 @@
+/// Visitas y canjes
+table Movimientos
+	lineageTag: ccbf7969-0b09-4cdc-93e4-ae481fa24daf
+
+	column fecha
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 564d3eca-37b9-4ffa-a4e0-a066bd5acddb
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column id
+		dataType: string
+		lineageTag: f9908bcf-1137-46e3-9e07-5838f12a6ac4
+		summarizeBy: none
+		sourceColumn: id
+
+	column tipo
+		dataType: string
+		lineageTag: dfb90170-3336-485d-ada9-b04542c9d29e
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column puntos
+		dataType: int64
+		formatString: 0
+		lineageTag: c211cf83-0798-478d-a9b2-673ef1764a59
+		summarizeBy: none
+		sourceColumn: puntos
+
+	column vip
+		dataType: string
+		lineageTag: 7bc332d6-651a-4037-bc4d-41b25789338f
+		summarizeBy: none
+		sourceColumn: vip
+
+	column detalle
+		dataType: string
+		lineageTag: 49bad9eb-562c-4600-921a-a6becc7bf578
+		summarizeBy: none
+		sourceColumn: detalle
+
+	column Dia
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 59ecf496-1e92-4812-a257-5a570f6e43e8
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 88caba50-059d-4866-9ab3-57edb37eb926
+		summarizeBy: none
+		sourceColumn: Hora
+
+	column DiaSemana
+		dataType: int64
+		formatString: 0
+		lineageTag: c949d6cc-ee4d-4185-ac24-46f8c31cbecb
+		summarizeBy: none
+		sourceColumn: DiaSemana
+
+	partition Movimientos = m
+		mode: import
+		source =
+				let
+				    Datos = LeerTabla("movimientos"),
+				    Tipos = Table.TransformColumnTypes(Datos, {{"fecha", type datetime}, {"id", type text}, {"tipo", type text}, {"puntos", Int64.Type}, {"vip", type text}, {"detalle", type text}}, "en-US"),
+				    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha] = null then null else Date.From([fecha]), type date),
+				    Hora = Table.AddColumn(Dia, "Hora", each Time.Hour([fecha]), Int64.Type),
+				    DiaSemana = Table.AddColumn(Hora, "DiaSemana", each Date.DayOfWeek([fecha], Day.Monday), Int64.Type)
+				in
+				    DiaSemana
+

@@ -1,0 +1,48 @@
+/// Periodos del resumen
+table Rango
+	lineageTag: 227c9f91-e91e-43fd-a06e-4ea6e2508e8c
+
+	column Rango
+		dataType: string
+		lineageTag: 8aa3e7f5-3855-4599-9341-7b1bebc17f93
+		summarizeBy: none
+		sourceColumn: [Rango]
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 95fff3e9-c1fc-4919-8e87-c3e0ec9fbfb2
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	column RIni
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 8d6a5db9-ce50-4955-b84d-baab3376fb7f
+		summarizeBy: none
+		sourceColumn: [RIni]
+
+	column RFin
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 35e75580-2591-4f5d-a91e-5caaac13d79e
+		summarizeBy: none
+		sourceColumn: [RFin]
+
+	partition Rango = calculated
+		mode: import
+		source =
+				VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+				VAR primero = COALESCE(MIN(Clientes[Dia]), h)
+				RETURN
+				UNION(
+				    ROW("Rango", "7 días", "Orden", 1, "RIni", h - 6, "RFin", h),
+				    ROW("Rango", "30 días", "Orden", 2, "RIni", h - 29, "RFin", h),
+				    ROW("Rango", "12 meses", "Orden", 3, "RIni", EOMONTH(h, -12) + 1, "RFin", h),
+				    ROW("Rango", "Todo", "Orden", 4, "RIni", primero, "RFin", h)
+				)
+

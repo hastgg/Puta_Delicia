@@ -4,95 +4,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
+<meta name="description" content="Club de fidelidad de Puta Delicia BBQ House: regístrate, suma visitas y gana premios.">
+<link rel="icon" href="data:,">
 <title>Puta Delicia BBQ House · Club de Fidelidad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tailwind.css">
-<link rel="stylesheet" href="styles.css?v=vip7">
+<link rel="stylesheet" href="styles.css?v=vip18">
 </head>
 <body class="text-white min-h-screen flex justify-center md:items-center md:p-6">
 
-<!-- Isotipo del toro (se reutiliza en los sellos) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="toro" viewBox="0 0 200 64.7"><path fill="currentColor" d="M101.6 64 98.8 64.1 97.7 63.9 96.4 63.3 95.5 62.5 93.6 59.5 91.1 56.8 90.5 55.5 90.3 54.6 90.3 52.7 90.5 49 90.3 45.7 89.7 42 89.1 39.8 87.7 36.5 85.9 34.1 83.7 31.5 82.8 30.2 81.9 28 80.7 23.3 79.7 21 78.3 18.9 76.7 17.7 75 17 73.2 16.8 70.8 17 62.7 18.4 59.7 18.6 54.9 18.6 49.4 18.1 46.1 17.3 43.7 16.4 38.5 14 25.6 7.6 20.3 5.5 17.5 4.7 14.6 4.1 9.4 3.8 7.4 3.8 5.7 4.1 3.5 4.5 1.7 5.1 0.4 5.3 0.4 4.8 2.6 3.4 7.2 1.5 11.1 0.6 14.6 0.3 19.2 0.5 24.7 1.5 28.6 2.8 39.1 7 45.2 8.8 48.5 9.2 52 9 54.4 8.6 68.2 4.9 71.3 4.5 74.3 4.5 77.8 4.7 84.6 6.6 87.2 6.9 94.6 5 96.2 4.8 97.9 4.8 100.1 5.3 102.7 4.8 105.1 4.9 111 6.6 113.2 6.9 115.2 6.6 119.8 5.4 122.8 4.7 125.5 4.5 129.4 4.5 132 4.9 134.2 5.3 146.7 8.8 148.9 9.1 152.6 9 156.5 8.4 159.6 7.5 169.8 3.4 175.5 1.5 178.1 0.8 182.7 0.4 187.5 0.4 192.6 1.5 196.1 2.8 197.8 3.7 199.4 4.8 199.3 5.2 199.1 5.3 196.3 4.6 193.4 4.1 188.6 3.8 184.3 4.3 181.6 5 177.5 6.3 174 7.8 162.8 13.4 157.4 16 154.5 17.1 151 18 144.9 18.6 141.2 18.6 136.4 18.2 129 17 126.8 16.9 124.6 17 123.7 17.3 122.9 17.7 122.2 18.2 121.3 19.2 119.8 21.8 118.9 24.1 118.1 27.5 117 30.2 115.8 31.9 112.8 35.6 111.9 37 111 38.9 110.1 42 109.5 45.4 109.4 50.5 109.5 54.9 109.1 56.2 108.3 57.5 106 60 104.1 63 102.7 63.8Z"/></symbol>
-    <!-- Toro VIP Gold: el mismo toro con sombrero vaquero encima (el sombrero queda arriba, por eso la caja es más alta) -->
-    <symbol id="toro-vip" viewBox="-8 -24 216 88.7" overflow="visible">
-      <use href="#toro" x="0" y="0" width="200" height="64.7"/>
-      <g stroke-linejoin="round" stroke-linecap="round">
-        <path fill="#5b330c" stroke="#FFE9A8" stroke-width="1.1" d="M81 5 C80 -5 82 -15 89 -17 C93 -14 107 -14 111 -17 C118 -15 120 -5 119 5 Z"/>
-        <path fill="#F5C451" stroke="#FFE9A8" stroke-width=".6" d="M80.6 -1.5 C93 1 107 1 119.4 -1.5 L119.1 3.8 C107 6 93 6 80.9 3.8 Z"/>
-        <path fill="#5b330c" stroke="#FFE9A8" stroke-width="1.1" d="M58 -7 C64 3 80 8 100 8 C120 8 136 3 142 -7 C138 -1 128 2.5 118 3.5 C107 5.5 93 5.5 82 3.5 C72 2.5 62 -1 58 -7 Z"/>
-      </g>
-    </symbol>
-  </svg>
+<!-- Dibujos del toro -->
+<svg class="absolute" width="0" height="0" aria-hidden="true">
+  <symbol id="toro" viewBox="0 0 200 64.7"><path fill="currentColor" d="M101.6 64 98.8 64.1 97.7 63.9 96.4 63.3 95.5 62.5 93.6 59.5 91.1 56.8 90.5 55.5 90.3 54.6 90.3 52.7 90.5 49 90.3 45.7 89.7 42 89.1 39.8 87.7 36.5 85.9 34.1 83.7 31.5 82.8 30.2 81.9 28 80.7 23.3 79.7 21 78.3 18.9 76.7 17.7 75 17 73.2 16.8 70.8 17 62.7 18.4 59.7 18.6 54.9 18.6 49.4 18.1 46.1 17.3 43.7 16.4 38.5 14 25.6 7.6 20.3 5.5 17.5 4.7 14.6 4.1 9.4 3.8 7.4 3.8 5.7 4.1 3.5 4.5 1.7 5.1 0.4 5.3 0.4 4.8 2.6 3.4 7.2 1.5 11.1 0.6 14.6 0.3 19.2 0.5 24.7 1.5 28.6 2.8 39.1 7 45.2 8.8 48.5 9.2 52 9 54.4 8.6 68.2 4.9 71.3 4.5 74.3 4.5 77.8 4.7 84.6 6.6 87.2 6.9 94.6 5 96.2 4.8 97.9 4.8 100.1 5.3 102.7 4.8 105.1 4.9 111 6.6 113.2 6.9 115.2 6.6 119.8 5.4 122.8 4.7 125.5 4.5 129.4 4.5 132 4.9 134.2 5.3 146.7 8.8 148.9 9.1 152.6 9 156.5 8.4 159.6 7.5 169.8 3.4 175.5 1.5 178.1 0.8 182.7 0.4 187.5 0.4 192.6 1.5 196.1 2.8 197.8 3.7 199.4 4.8 199.3 5.2 199.1 5.3 196.3 4.6 193.4 4.1 188.6 3.8 184.3 4.3 181.6 5 177.5 6.3 174 7.8 162.8 13.4 157.4 16 154.5 17.1 151 18 144.9 18.6 141.2 18.6 136.4 18.2 129 17 126.8 16.9 124.6 17 123.7 17.3 122.9 17.7 122.2 18.2 121.3 19.2 119.8 21.8 118.9 24.1 118.1 27.5 117 30.2 115.8 31.9 112.8 35.6 111.9 37 111 38.9 110.1 42 109.5 45.4 109.4 50.5 109.5 54.9 109.1 56.2 108.3 57.5 106 60 104.1 63 102.7 63.8Z"/></symbol>
+  <radialGradient id="humo"><stop offset="0" stop-color="#d4d4d4" stop-opacity=".75"/><stop offset=".5" stop-color="#d4d4d4" stop-opacity=".3"/><stop offset="1" stop-color="#d4d4d4" stop-opacity="0"/></radialGradient>
+  <path id="estrella" fill="currentColor" d="M100.1 -29.7 102.4 -22.6 109.9 -22.6 103.8 -18.2 106.2 -11.1 100.1 -15.5 94.0 -11.1 96.4 -18.2 90.3 -22.6 97.8 -22.6Z"/>
+</svg>
 
-<!-- ============ SPLASH ============ -->
+<!-- Pantalla de entrada -->
 <div id="splash" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center px-6 text-center transition-opacity duration-700">
-  <img src="logo.webp" alt="Puta Delicia BBQ" class="w-full max-w-[520px]">
-  <p class="text-[#A3A3A3] tracking-[.3em] text-xs sm:text-sm mt-2 mb-9">CLUB DE FIDELIDAD • TEXAN BBQ</p>
-  <button id="btn-enter" class="btn btn-red max-w-[320px]">ENTRAR AL CLUB BBQ</button>
+  <div class="intro w-full max-w-[520px]">
+    <img src="logo.webp" alt="Puta Delicia BBQ" width="720" height="400" class="w-full">
+    <svg viewBox="0 0 720 400" aria-hidden="true"><g transform="translate(156.2 128.4) scale(2.035)"><use class="intro-toro" href="#toro" width="200" height="64.7"/><use class="intro-estrella" href="#estrella"/></g></svg>
+  </div>
+  <p class="intro-texto text-[#A3A3A3] tracking-[.3em] text-xs sm:text-sm mt-2 mb-9">CLUB DE FIDELIDAD • TEXAN BBQ</p>
+  <button type="button" id="btn-enter" class="intro-boton btn btn-red max-w-[320px]">ENTRAR AL CLUB BBQ</button>
 </div>
-
 
 <div class="shell w-full max-w-[450px] flex flex-col items-center">
 
-<!-- ============ APP ============ -->
+<!-- App -->
 <div class="shell relative w-full max-w-[450px] min-h-screen md:min-h-[780px] bg-black md:rounded-3xl md:border border-[#262626] md:shadow-[0_0_70px_rgba(230,46,45,.18)] overflow-hidden">
-<img src="logo.webp" alt="Puta Delicia BBQ" class="w-48 mx-auto -mt-2">
-  <nav class="flex border-b border-[#262626] text-sm font-semibold">
-    <button data-tab="registro" class="tab flex-1 py-4">Registro</button>
-    <button data-tab="tarjeta"  class="tab flex-1 py-4">Mi tarjeta</button>
-    <button data-tab="caja" id="tab-caja" class="tab flex-1 py-4" hidden>Caja</button>
+  <header>
+    <img src="logo.webp" alt="Puta Delicia BBQ" width="720" height="400" class="w-48 mx-auto -mt-2">
+  </header>
+  <nav aria-label="Secciones" class="tabs flex border-b border-[#262626] text-sm font-semibold">
+    <button type="button" data-tab="registro" class="tab flex-1 py-4">Registro</button>
+    <button type="button" data-tab="tarjeta"  class="tab flex-1 py-4">Mi tarjeta</button>
+    <button type="button" data-tab="caja" id="tab-caja" class="tab flex-1 py-4" hidden>Caja</button>
   </nav>
 
   <main class="p-6">
 
-    <!-- REGISTRO -->
-    <section id="view-registro" class="view">
+    <!-- Registro -->
+    <section id="view-registro" class="view" aria-label="Registro">
       <h1 class="font-title text-3xl text-center mt-2">ÚNETE AL CLUB BBQ</h1>
-      <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-7">Gana premios en tus visitas 1, 4, 7 y 10</p>
+      <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-4">Gana premios en tus visitas 1, 4, 7 y 10</p>
+      <ol id="reg-ruta" class="ruta" aria-hidden="true"></ol>
       <p id="reg-ref" class="hidden text-center text-sm text-ember font-semibold -mt-3 mb-5">🎉 Te invitó un amigo con el código <span id="reg-ref-c"></span></p>
       <form id="form" class="space-y-4" novalidate>
-        <input name="name"  class="field" type="text"  placeholder="Nombre completo" autocomplete="name">
-        <input name="phone" class="field" type="tel"   placeholder="WhatsApp" autocomplete="tel">
-        <input name="email" class="field" type="email" placeholder="Correo electrónico" autocomplete="email">
-        <input name="birth"  class="field" type="text"  placeholder="Fecha de nacimiento" autocomplete="birthdate" onfocus="(this.type='date')" onblur="(this.type='text')">
+        <input name="name"  class="field" type="text"  placeholder="Nombre completo" autocomplete="name" aria-label="Nombre completo">
+        <input name="phone" class="field" type="tel"   placeholder="WhatsApp" autocomplete="tel" aria-label="WhatsApp">
+        <input name="email" class="field" type="email" placeholder="Correo electrónico" autocomplete="email" aria-label="Correo electrónico">
+        <input name="birth"  class="field" type="text"  placeholder="Fecha de nacimiento" autocomplete="bday" aria-label="Fecha de nacimiento">
         <label class="flex gap-3 items-start text-sm text-[#A3A3A3] cursor-pointer">
           <input name="consent" type="checkbox" class="accent-fire w-5 h-5 mt-0.5 shrink-0">
           <span>Acepto recibir notificaciones de eventos y promociones de Puta Delicia</span>
         </label>
-        <label class="flex gap-3 items-start text-sm text-[#A3A3A3] cursor-pointer">
-          <input name="terms" type="checkbox" class="accent-fire w-5 h-5 mt-0.5 shrink-0">
-          <span>Acepto los <button type="button" data-go="terminos" class="underline text-white">términos y condiciones</button></span>
-        </label>
+        <div class="flex gap-3 items-start text-sm text-[#A3A3A3] cursor-pointer">
+          <input id="reg-terms" name="terms" type="checkbox" class="accent-fire w-5 h-5 mt-0.5 shrink-0">
+          <span><label for="reg-terms">Acepto los</label> <button type="button" data-go="terminos" class="underline text-white">términos y condiciones</button></span>
+        </div>
         <p id="form-error" class="text-fire text-sm min-h-[1.25rem]" role="alert"></p>
         <button class="btn btn-red" type="submit">GENERAR MI TARJETA VIP</button>
       </form>
       <button type="button" data-go="recuperar" class="block mx-auto mt-5 text-sm text-[#A3A3A3] underline">¿Ya eres miembro? Recupera tu tarjeta</button>
     </section>
 
-    <!-- RECUPERAR TARJETA -->
-    <section id="view-recuperar" class="view">
+    <!-- Recuperar tarjeta -->
+    <section id="view-recuperar" class="view" aria-label="Recuperar tarjeta">
       <h1 class="font-title text-3xl text-center mt-2">RECUPERA TU TARJETA</h1>
       <p class="text-[#A3A3A3] text-center text-sm mt-2 mb-7">Escribe tu nombre como te registraste y los últimos 4 dígitos de tu WhatsApp</p>
       <form id="form-recuperar" class="space-y-4" novalidate>
-        <input name="nombre" class="field" type="text" placeholder="Nombre completo" autocomplete="name">
-        <input name="ultimos4" class="field" type="text" inputmode="numeric" maxlength="4" placeholder="Últimos 4 dígitos del WhatsApp" autocomplete="off">
+        <input name="nombre" class="field" type="text" placeholder="Nombre completo" autocomplete="name" aria-label="Nombre completo">
+        <input name="ultimos4" class="field" type="text" inputmode="numeric" maxlength="4" placeholder="Últimos 4 dígitos del WhatsApp" autocomplete="off" aria-label="Últimos 4 dígitos del WhatsApp">
         <p id="rec-error" class="text-fire text-sm min-h-[1.25rem]" role="alert"></p>
         <button class="btn btn-red" type="submit">RECUPERAR MI TARJETA</button>
       </form>
       <button type="button" data-go="registro" class="block mx-auto mt-5 text-sm text-[#A3A3A3] underline">Volver al registro</button>
     </section>
 
-    <!-- TARJETA VIP -->
-    <section id="view-tarjeta" class="view">
-      <h1 class="font-title text-3xl text-center mt-2">MI PUTA TARJETA</h1>
+    <!-- Tarjeta del cliente -->
+    <section id="view-tarjeta" class="view" aria-label="Mi tarjeta">
+      <h1 class="font-title text-3xl text-center mt-2 mb-5">MI PUTA TARJETA</h1>
       <div id="card-empty" class="text-center py-16 hidden">
         <p class="font-title text-2xl mb-2">AÚN NO TIENES TARJETA</p>
         <p class="text-[#A3A3A3] text-sm mb-6">Regístrate para empezar a sumar visitas.</p>
-        <button class="btn btn-red max-w-[260px] mx-auto" data-go="registro">IR AL REGISTRO</button>
-        <button class="block mx-auto mt-4 text-sm text-[#A3A3A3] underline" data-go="recuperar">Ya soy miembro</button>
+        <button type="button" class="btn btn-red max-w-[260px] mx-auto" data-go="registro">IR AL REGISTRO</button>
+        <button type="button" class="block mx-auto mt-4 text-sm text-[#A3A3A3] underline" data-go="recuperar">Ya soy miembro</button>
       </div>
       <div id="card-content" class="hidden">
         <div id="c-card" class="card-vip bg-card border border-fire rounded-2xl p-5 shadow-[0_0_28px_rgba(230,46,45,.35)]">
@@ -109,7 +109,7 @@
             <p class="vip-sub">EN CADA VISITA · DE POR VIDA</p>
             <p id="c-vip-sig" class="vip-sig"></p>
           </div>
-          <p id="c-reward" class="hidden mt-4 text-center text-ember font-bold text-sm">¡Tu premio está listo! Muéstralo en caja.</p>
+          <p id="c-reward" class="premio-listo hidden mt-4 text-center text-ember font-bold text-sm">¡Tu premio está listo! Muéstralo en caja.</p>
         </div>
         <button id="c-rate" type="button" class="hidden w-full mt-5 rounded-2xl border border-ember text-ember py-3 font-semibold text-sm text-center">
           <svg viewBox="0 0 24 24" class="inline-block w-5 h-5 mr-1 align-[-4px]" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.4l-5.9 3.3 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>
@@ -123,38 +123,39 @@
         <div id="c-ref" class="ref-box mt-5">
           <p class="font-title text-xl text-center">INVITA A TUS AMIGOS</p>
           <p class="text-[#A3A3A3] text-sm text-center mt-1">Comparte tu enlace con tu código de referido</p>
-          <p id="c-ref-code" class="ref-code" aria-label="Tu código de referido"></p>
+          <p id="c-ref-code" class="ref-code" role="group" aria-label="Tu código de referido"></p>
           <button id="c-share" type="button" class="btn btn-red mt-4">COMPARTIR</button>
           <p id="c-ref-stats" class="text-center text-xs text-[#A3A3A3] mt-3"></p>
         </div>
         <div id="c-reserva" class="ref-box mt-5">
           <p class="font-title text-xl text-center">¿QUIERES RESERVAR?</p>
           <p class="text-[#A3A3A3] text-sm text-center mt-1">Asegura tu mesa en Puta Delicia</p>
-          <a href="https://linktr.ee/restauranteputadelicia" target="_blank" rel="noopener noreferrer" class="btn btn-white text-center mt-4">RESERVA</a>
+          <a href="https://linktr.ee/restauranteputadelicia" target="_blank" rel="noopener noreferrer" class="btn btn-white text-center mt-4" aria-label="Reserva (se abre en una pestaña nueva)">RESERVA</a>
         </div>
       </div>
     </section>
 
-    <!-- CAJA / STAFF -->
-    <section id="view-caja" class="view">
+    <!-- Caja -->
+    <section id="view-caja" class="view" aria-label="Caja">
       <h1 class="font-title text-3xl">CAJA</h1>
 
       <div id="s-lock" class="mt-5">
-        <p class="text-[#A3A3A3] text-sm mb-4">Ingresa el PIN de caja para continuar.</p>
+        <p class="text-[#A3A3A3] text-sm mb-4">Ingresa el PIN de tu sede para continuar.</p>
         <div class="flex gap-2">
-          <input id="s-pin" type="password" inputmode="numeric" class="field !py-3" placeholder="PIN" autocomplete="off">
-          <button id="s-unlock" class="btn btn-red !w-auto px-5 !py-3">ENTRAR</button>
+          <input id="s-pin" type="password" inputmode="numeric" class="field !py-3" placeholder="PIN" autocomplete="off" aria-label="PIN de caja">
+          <button type="button" id="s-unlock" class="btn btn-red !w-auto px-5 !py-3">ENTRAR</button>
         </div>
       </div>
 
       <div id="s-main" class="hidden">
+        <p id="s-sede" class="font-title text-2xl text-ember mt-1"></p>
         <p class="text-[#A3A3A3] text-sm mt-1 mb-5">Busca al cliente por código, correo, WhatsApp o nombre.</p>
         <div class="flex gap-2">
-          <input id="s-code" class="field !py-3" placeholder="PD-XXXXXX o correo">
+          <input id="s-code" type="text" class="field !py-3" placeholder="PD-XXXXXX o correo" aria-label="Código, correo, WhatsApp o nombre del cliente">
           <button id="s-scan" type="button" class="btn !w-auto px-3 !py-3 bg-ink border border-[#333] hover:border-fire text-white" aria-label="Escanear QR con la cámara" title="Escanear QR con la cámara">
             <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
           </button>
-          <button id="s-search" class="btn btn-red !w-auto px-5 !py-3">BUSCAR</button>
+          <button type="button" id="s-search" class="btn btn-red !w-auto px-5 !py-3">BUSCAR</button>
         </div>
         <div id="s-results" class="mt-3 space-y-2"></div>
 
@@ -165,32 +166,32 @@
           <p id="s-vip" class="hidden vip-staff"><b>VIP GOLD</b><span id="s-vip-desc"></span></p>
           <div id="s-stamps" class="stamps stamps-sm mb-5"></div>
           <div class="space-y-3">
-            <button id="s-add" class="btn btn-red !py-5 text-lg">+ SUMAR 1 VISITA</button>
-            <button id="s-redeem" class="btn btn-white !py-5 text-lg" disabled>CANJEAR PREMIO</button>
+            <button type="button" id="s-add" class="btn btn-red !py-5 text-lg">+ SUMAR 1 VISITA</button>
+            <button type="button" id="s-redeem" class="btn btn-white !py-5 text-lg" disabled>CANJEAR PREMIO</button>
           </div>
-          <button id="s-delete" class="block mx-auto mt-4 text-xs text-[#A3A3A3] underline">Eliminar cliente (dueño)</button>
+          <button type="button" id="s-delete" class="block mx-auto mt-4 text-xs text-[#A3A3A3] underline">Eliminar cliente (dueño)</button>
         </div>
         <p id="s-empty" class="text-center text-[#A3A3A3] text-sm mt-10">Aún no hay un cliente seleccionado.</p>
 
         <div class="flex justify-between mt-8 text-xs text-[#A3A3A3]">
-          <button id="s-admin" class="underline">Admin</button>
-          <button id="s-close" class="underline">Cerrar caja</button>
+          <button type="button" id="s-admin" class="underline">Admin</button>
+          <button type="button" id="s-close" class="underline">Cerrar caja</button>
         </div>
       </div>
     </section>
 
-    <!-- ADMIN / DASHBOARD -->
-    <section id="view-admin" class="view">
+    <!-- Panel del dueño -->
+    <section id="view-admin" class="view" aria-label="Admin">
 
-      <!-- Bloqueo: contraseña del dueño -->
+      <!-- Contraseña -->
       <div id="a-lock">
         <h1 class="font-title text-3xl">ADMIN</h1>
 
         <div id="a-login">
           <p class="text-[#A3A3A3] text-sm mt-5 mb-4">Ingresa la contraseña del dueño para ver el panel.</p>
           <div class="flex gap-2">
-            <input id="a-pin" type="password" class="field !py-3" placeholder="Contraseña del dueño" autocomplete="current-password">
-            <button id="a-unlock" class="btn btn-red !w-auto px-5 !py-3">ENTRAR</button>
+            <input id="a-pin" type="password" class="field !py-3" placeholder="Contraseña del dueño" autocomplete="current-password" aria-label="Contraseña del dueño">
+            <button type="button" id="a-unlock" class="btn btn-red !w-auto px-5 !py-3">ENTRAR</button>
           </div>
           <label class="flex items-center gap-2 mt-3 text-xs text-[#A3A3A3] cursor-pointer"><input id="a-ver" type="checkbox"> Mostrar contraseña</label>
           <button id="a-olvide" type="button" class="block mx-auto mt-6 text-sm text-ember underline">¿Olvidaste tu contraseña?</button>
@@ -198,10 +199,10 @@
 
         <form id="a-recup" class="hidden mt-5" novalidate>
           <p class="text-[#A3A3A3] text-sm">Escribe tu <b class="text-white">código de recuperación</b> y elige una contraseña nueva. Al terminar recibirás un código nuevo (el anterior deja de servir).</p>
-          <input id="r-codigo" class="field mt-4 font-mono tracking-widest uppercase" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
-          <input id="r-nueva" type="password" class="field mt-3" placeholder="Contraseña nueva" autocomplete="new-password">
-          <input id="r-nueva2" type="password" class="field mt-3" placeholder="Repite la contraseña nueva" autocomplete="new-password">
-          <p class="text-xs text-[#6b6b6b] mt-2">Mínimo 10 caracteres, con mayúscula, minúscula, número y un símbolo (* _ - ! #).</p>
+          <input id="r-codigo" type="text" class="field mt-4 font-mono tracking-widest uppercase" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-label="Código de recuperación">
+          <input id="r-nueva" type="password" class="field mt-3" placeholder="Contraseña nueva" autocomplete="new-password" aria-label="Contraseña nueva" aria-describedby="r-ayuda">
+          <input id="r-nueva2" type="password" class="field mt-3" placeholder="Repite la contraseña nueva" autocomplete="new-password" aria-label="Repite la contraseña nueva">
+          <p id="r-ayuda" class="text-xs text-[#6b6b6b] mt-2">Mínimo 10 caracteres, con mayúscula, minúscula, número y un símbolo (* _ - ! #).</p>
           <p id="r-error" class="text-fire text-sm min-h-[1.25rem] mt-2" role="alert"></p>
           <button id="r-enviar" class="btn btn-red mt-2" type="submit">RESTABLECER CONTRASEÑA</button>
           <button id="r-cancelar" type="button" class="block mx-auto mt-4 text-sm text-[#A3A3A3] underline">Cancelar</button>
@@ -212,7 +213,7 @@
       </div>
 
       <div id="a-main" class="hidden">
-        <!-- Encabezado con la lupa -->
+        <!-- Encabezado y buscador -->
         <div class="flex items-center gap-2">
           <h1 class="font-title text-3xl mr-auto">ADMIN</h1>
           <div id="a-searchbox" class="asearch">
@@ -222,42 +223,48 @@
             <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
         </div>
-        <div id="a-sug" class="hidden mt-3" aria-label="Resultados de la búsqueda" aria-live="polite">
+        <div id="a-sug" class="hidden mt-3" role="group" aria-label="Resultados de la búsqueda" aria-live="polite">
           <div id="a-sug-l" class="clist"></div>
           <div id="a-sug-p" class="pager hidden"></div>
         </div>
 
-        <!-- Seguridad: contraseña, PIN de caja y bitácora -->
+        <!-- Seguridad -->
         <div id="a-seg" class="hidden mt-5">
           <button id="as-back" type="button" class="text-sm text-[#A3A3A3] underline">← Volver al panel</button>
           <h2 class="font-title text-3xl mt-3">SEGURIDAD</h2>
           <p id="as-estado" class="text-[#A3A3A3] text-sm mt-1"></p>
 
           <div class="grid md:grid-cols-2 gap-4 mt-4 items-start">
-            <details class="panel acc"><summary><span class="acc-t"><h3>Contraseña del dueño</h3><span class="sub">Cambiar la contraseña del panel</span></span></summary>
-            <form id="sc-form" class="acc-body" novalidate>
-              <input id="sc-actual" type="password" class="field mt-3" placeholder="Contraseña actual" autocomplete="current-password">
-              <input id="sc-nueva" type="password" class="field mt-2" placeholder="Contraseña nueva" autocomplete="new-password">
-              <input id="sc-nueva2" type="password" class="field mt-2" placeholder="Repite la contraseña nueva" autocomplete="new-password">
-              <p class="text-xs text-[#6b6b6b] mt-2">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo. Sin secuencias (1234) ni palabras comunes.</p>
-              <p id="sc-msg" class="text-sm min-h-[1.25rem] mt-2" role="alert"></p>
-              <button class="btn btn-red mt-1" type="submit">CAMBIAR CONTRASEÑA</button>
-            </form></details>
+            <details class="panel acc">
+              <summary><hgroup class="acc-t"><h3>Contraseña del dueño</h3><p class="sub">Cambiar la contraseña del panel</p></hgroup></summary>
+              <form id="sc-form" class="acc-body" novalidate>
+                <input id="sc-actual" type="password" class="field mt-3" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual">
+                <input id="sc-nueva" type="password" class="field mt-2" placeholder="Contraseña nueva" autocomplete="new-password" aria-label="Contraseña nueva" aria-describedby="sc-ayuda">
+                <input id="sc-nueva2" type="password" class="field mt-2" placeholder="Repite la contraseña nueva" autocomplete="new-password" aria-label="Repite la contraseña nueva">
+                <p id="sc-ayuda" class="text-xs text-[#6b6b6b] mt-2">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo. Sin secuencias (1234) ni palabras comunes.</p>
+                <p id="sc-msg" class="text-sm min-h-[1.25rem] mt-2" role="alert"></p>
+                <button class="btn btn-red mt-1" type="submit">CAMBIAR CONTRASEÑA</button>
+              </form>
+            </details>
 
-            <details class="panel acc"><summary><span class="acc-t"><h3>PIN de caja (personal)</h3><span class="sub">Solo tú puedes cambiarlo</span></span></summary>
-            <form id="sp-form" class="acc-body" novalidate>
-              <p class="text-xs text-[#A3A3A3]">El personal usa este PIN para sumar visitas y canjear.</p>
-              <input id="sp-actual" type="password" class="field mt-3" placeholder="Tu contraseña de dueño" autocomplete="current-password">
-              <input id="sp-nuevo" type="password" inputmode="numeric" class="field mt-2" placeholder="PIN de caja nuevo (mín. 6 dígitos)" autocomplete="off">
-              <input id="sp-nuevo2" type="password" inputmode="numeric" class="field mt-2" placeholder="Repite el PIN nuevo" autocomplete="off">
-              <p class="text-xs text-[#6b6b6b] mt-2">Solo números, mínimo 6. No se aceptan 123456, 111111, 121212 ni combinaciones parecidas.</p>
-              <p id="sp-msg" class="text-sm min-h-[1.25rem] mt-2" role="alert"></p>
-              <button class="btn btn-red mt-1" type="submit">CAMBIAR PIN DE CAJA</button>
-            </form></details>
+            <details class="panel acc">
+              <summary><hgroup class="acc-t"><h3>PIN de caja (personal)</h3><p class="sub">Uno por sede; solo tú puedes cambiarlos</p></hgroup></summary>
+              <form id="sp-form" class="acc-body" novalidate>
+                <p class="text-xs text-[#A3A3A3]">Cada sede usa su PIN para sumar visitas y canjear. Así se sabe dónde fue cada una.</p>
+                <ul id="sp-pines" class="text-xs text-[#A3A3A3] mt-2"></ul>
+                <select id="sp-sede" class="field mt-3" aria-label="Sede"><option value="">Elige la sede</option><option value="toberin">Sede Toberín</option><option value="san-felipe">Sede San Felipe</option><option value="campestre">Sede Campestre Calera</option></select>
+                <input id="sp-actual" type="password" class="field mt-3" placeholder="Tu contraseña de dueño" autocomplete="current-password" aria-label="Tu contraseña de dueño">
+                <input id="sp-nuevo" type="password" inputmode="numeric" class="field mt-2" placeholder="PIN de caja nuevo (mín. 6 dígitos)" autocomplete="off" aria-label="PIN de caja nuevo" aria-describedby="sp-ayuda">
+                <input id="sp-nuevo2" type="password" inputmode="numeric" class="field mt-2" placeholder="Repite el PIN nuevo" autocomplete="off" aria-label="Repite el PIN nuevo">
+                <p id="sp-ayuda" class="text-xs text-[#6b6b6b] mt-2">Solo números, mínimo 6. No se aceptan 123456, 111111, 121212 ni combinaciones parecidas.</p>
+                <p id="sp-msg" class="text-sm min-h-[1.25rem] mt-2" role="alert"></p>
+                <button class="btn btn-red mt-1" type="submit">CAMBIAR PIN DE CAJA</button>
+              </form>
+            </details>
           </div>
 
           <details class="panel acc mt-4">
-            <summary><span class="acc-t"><h3>Bitácora de seguridad</h3><span id="as-sub" class="sub">Cada cambio y cada uso del código, con fecha e IP</span></span></summary>
+            <summary><hgroup class="acc-t"><h3>Bitácora de seguridad</h3><p id="as-sub" class="sub">Cada cambio y cada uso del código, con fecha e IP</p></hgroup></summary>
             <div class="acc-body">
               <ul id="as-bit" class="space-y-2 text-sm"></ul>
               <div id="as-pag" class="pager hidden"></div>
@@ -267,6 +274,12 @@
 
         <!-- Panel general -->
         <div id="a-home" class="mt-5">
+          <div id="a-sedes" class="seg seg-sedes mb-3" role="group" aria-label="Sede">
+            <button type="button" data-sede="" aria-pressed="true">General</button>
+            <button type="button" data-sede="toberin" aria-pressed="false">Sede Toberín</button>
+            <button type="button" data-sede="san-felipe" aria-pressed="false">Sede San Felipe</button>
+            <button type="button" data-sede="campestre" aria-pressed="false">Sede Campestre Calera</button>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="a-modos" class="seg" role="group" aria-label="Vista">
               <button type="button" data-modo="resumen" aria-pressed="true">Resumen</button>
@@ -288,10 +301,10 @@
           </div>
           <div id="a-error" class="a-error hidden" role="alert"><span>No se pudo cargar la información.</span> <button id="a-reintentar" type="button">Reintentar</button></div>
 
-          <!-- RESUMEN -->
+          <!-- Resumen -->
           <div id="a-resumen" class="mt-5">
             <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <div class="kpi"><span>Clientes registrados</span><b id="k-total">–</b><small id="k-total-s"></small><p class="dl" id="k-total-d"></p></div>
+              <div class="kpi"><span id="k-total-t">Clientes registrados</span><b id="k-total">–</b><small id="k-total-s"></small><p class="dl" id="k-total-d"></p></div>
               <div class="kpi"><span>Visitas hoy</span><b id="k-hoy">–</b><small id="k-hoy-s"></small></div>
               <div class="kpi"><span>Visitas del periodo</span><b id="k-vis">–</b><small id="k-vis-s"></small><p class="dl" id="k-vis-d"></p></div>
               <div class="kpi"><span>Premios canjeados</span><b id="k-canj">–</b><small>en el periodo</small><p class="dl" id="k-canj-d"></p></div>
@@ -299,12 +312,12 @@
             </div>
 
             <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
-              <!-- Clientes: nombre y calificación general -->
+              <!-- Lista de clientes -->
               <details class="panel acc order-first lg:order-last">
-                <summary><span class="acc-t"><h3>Clientes</h3><span id="l-total" class="sub">Lista y calificación</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Clientes</h3><p id="l-total" class="sub">Lista y calificación</p></hgroup></summary>
                 <div class="acc-body">
                   <label class="ord"><span>Ordenar por</span>
-                    <select id="l-orden" aria-label="Ordenar la lista de clientes">
+                    <select id="l-orden">
                       <option value="nombre">Nombre (A–Z)</option>
                       <option value="calif">Mejor calificados</option>
                       <option value="visita">Más tiempo sin venir</option>
@@ -318,13 +331,13 @@
 
               <div class="lg:col-span-2 grid md:grid-cols-2 gap-4 items-start">
                 <details class="panel acc md:col-span-2">
-                  <summary><span class="acc-t"><h3>Registros y asistencia</h3><span class="sub">Clientes nuevos y clientes que vinieron, por día</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>Registros y asistencia</h3><p class="sub">Clientes nuevos y clientes que vinieron, por día</p></hgroup></summary>
                   <div class="acc-body">
                     <div class="chart-box"><canvas id="ch-serie" role="img" aria-label="Barras de clientes nuevos y clientes que vinieron por día"></canvas><p class="chart-empty">Sin datos en este periodo</p></div>
                   </div>
                 </details>
                 <details class="panel acc">
-                  <summary><span class="acc-t"><h3>A quién escribirle</h3><span id="x-sub" class="sub">Clientes a punto de ganar o que dejaron de venir</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>A quién escribirle</h3><p id="x-sub" class="sub">Clientes a punto de ganar o que dejaron de venir</p></hgroup></summary>
                   <div class="acc-body">
                     <p class="mini"><span id="x-cerca-t">A una visita de su siguiente premio</span><b id="x-cerca-n"></b></p>
                     <div id="x-cerca" class="clist"></div>
@@ -333,13 +346,13 @@
                   </div>
                 </details>
                 <details class="panel acc">
-                  <summary><span class="acc-t"><h3>Horas más llenas</h3><span id="h-pico" class="sub">Visitas por hora del día</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>Horas más llenas</h3><p id="h-pico" class="sub">Visitas por hora del día</p></hgroup></summary>
                   <div class="acc-body">
                     <div class="chart-box"><canvas id="ch-horas" role="img" aria-label="Barras de visitas por hora del día"></canvas><p class="chart-empty">Sin visitas en este periodo</p></div>
                   </div>
                 </details>
                 <details class="panel acc md:col-span-2">
-                  <summary><span class="acc-t"><h3>Mapa de calor: día × hora</h3><span id="m-sub" class="sub">Cuándo se llena el local</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>Mapa de calor: día × hora</h3><p id="m-sub" class="sub">Cuándo se llena el local</p></hgroup></summary>
                   <div class="acc-body">
                     <div id="m-mapa" class="hm-wrap"></div>
                     <p id="m-vacio" class="vacio hidden">Sin visitas en este periodo</p>
@@ -347,13 +360,13 @@
                   </div>
                 </details>
                 <details class="panel acc">
-                  <summary><span class="acc-t"><h3>Calificación general</h3><span id="c-resp" class="sub">De 1 a 5 estrellas</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>Calificación general</h3><p id="c-resp" class="sub">De 1 a 5 estrellas</p></hgroup></summary>
                   <div class="acc-body">
                     <div class="chart-box"><canvas id="ch-cal-pie" role="img" aria-label="Torta de calificaciones generales de 1 a 5"></canvas><p class="chart-empty">Nadie ha calificado en este periodo</p></div>
                   </div>
                 </details>
                 <details class="panel acc">
-                  <summary><span class="acc-t"><h3>Servicio, comida y lugar</h3><span class="sub">Promedio y reparto de estrellas</span></span></summary>
+                  <summary><hgroup class="acc-t"><h3>Servicio, comida y lugar</h3><p class="sub">Promedio y reparto de estrellas</p></hgroup></summary>
                   <div class="acc-body">
                     <div id="c-medias" class="grid grid-cols-3 gap-2"></div>
                     <div class="mt-3"><p class="text-xs text-[#A3A3A3] mb-2">Lo que comieron (de quienes calificaron)</p><div id="c-platos" class="platos-lista"></div></div>
@@ -364,9 +377,9 @@
             </div>
           </div>
 
-          <!-- COMPARAR -->
+          <!-- Comparar -->
           <div id="a-comparar" class="hidden mt-5">
-            <p class="text-[#A3A3A3] text-sm">Elige qué comparar. A es el periodo actual y B es contra el que se mide.</p>
+            <p id="a-intro" class="text-[#A3A3A3] text-sm">Elige qué comparar. A es el periodo actual y B es contra el que se mide.</p>
             <div id="a-atajos" class="seg seg-w mt-3" role="group" aria-label="Qué comparar">
               <button type="button" data-atajo="semana" aria-pressed="true">Esta semana vs la pasada</button>
               <button type="button" data-atajo="mes" aria-pressed="false">Este mes vs el pasado</button>
@@ -383,46 +396,61 @@
               <input id="a-igualar" type="checkbox" checked>
               <span><b>Igualar días transcurridos</b><small>Si un periodo está en curso, el otro se corta a los mismos días: así «2 días de esta semana» no se mide contra «7 de la pasada».</small></span>
             </label>
-            <div class="grid sm:grid-cols-2 gap-3 mt-4">
-              <div class="pick pick-a"><span><i></i> Periodo A</span><small id="a-ta"></small>
+            <div id="a-csedes" class="csedes hidden">
+              <span>Comparar sedes</span>
+              <div id="a-csedes-b" class="seg seg-w" role="group" aria-label="Sedes que se comparan">
+              <button type="button" data-sede="toberin" aria-pressed="false">Sede Toberín</button>
+              <button type="button" data-sede="san-felipe" aria-pressed="false">Sede San Felipe</button>
+              <button type="button" data-sede="campestre" aria-pressed="false">Sede Campestre Calera</button>
+              </div>
+            </div>
+            <div id="a-picks" class="picks mt-4">
+              <div class="pick pick-a"><span><i></i> <b id="a-na">Periodo A</b></span><small id="a-ta"></small>
                 <div id="a-ca" class="pick-dates hidden">
                   <label>Desde<input id="a-ai" type="date" class="field !py-2.5"></label>
                   <label>Hasta<input id="a-af" type="date" class="field !py-2.5"></label>
                 </div></div>
-              <div class="pick pick-b"><span><i></i> Periodo B</span><small id="a-tb"></small>
+              <div class="pick pick-b"><span><i></i> <b id="a-nb">Periodo B</b></span><small id="a-tb"></small>
                 <div id="a-cb" class="pick-dates hidden">
                   <label>Desde<input id="a-bi" type="date" class="field !py-2.5"></label>
                   <label>Hasta<input id="a-bf" type="date" class="field !py-2.5"></label>
                 </div></div>
+              <div id="a-pc" class="pick pick-c hidden"><span><i></i> <b id="a-nc">Periodo C</b></span><small id="a-tc"></small>
+                <div class="pick-dates">
+                  <label>Desde<input id="a-ci" type="date" class="field !py-2.5"></label>
+                  <label>Hasta<input id="a-cf" type="date" class="field !py-2.5"></label>
+                </div></div>
             </div>
             <p id="a-cerr" class="text-fire text-sm min-h-[1.25rem] mt-2" role="alert"></p>
+            <div id="a-res">
             <div id="a-concl" class="concl hidden" role="status" aria-live="polite"><p id="a-concl-t"></p><small id="a-concl-s"></small></div>
             <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
               <details class="panel acc lg:col-span-3">
-                <summary><span class="acc-t"><h3>Tabla comparativa</h3><span class="sub">Todas las cifras de A frente a B</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Tabla comparativa</h3><p id="a-tabla-sub" class="sub">Todas las cifras de A frente a B</p></hgroup></summary>
                 <div class="acc-body overflow-x-auto">
                   <table class="cmp" aria-label="Comparativa entre periodos">
-                    <thead><tr><th></th><th class="ca">A</th><th class="cb">B</th><th>Cambio</th></tr></thead>
+                    <thead><tr id="a-tabla-h"></tr></thead>
                     <tbody id="a-tabla"></tbody>
                   </table>
                 </div>
               </details>
               <details class="panel acc lg:col-span-3" open>
-                <summary><span class="acc-t"><h3>Día a día</h3><span class="sub" id="a-dia-sub">Visitas de A y B, una sobre otra</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Día a día</h3><p class="sub" id="a-dia-sub">Visitas de A y B, una sobre otra</p></hgroup></summary>
                 <div class="acc-body"><div class="chart-box"><canvas id="ch-cmp-dia" role="img" aria-label="Líneas de visitas por día de A frente a B"></canvas><p class="chart-empty">Sin visitas en estos periodos</p></div></div>
               </details>
               <details class="panel acc">
-                <summary><span class="acc-t"><h3>Actividad</h3><span class="sub">Nuevos, visitas, distintos y canjes</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Actividad</h3><p class="sub">Nuevos, visitas, distintos y canjes</p></hgroup></summary>
                 <div class="acc-body"><div class="chart-box"><canvas id="ch-cmp-act" role="img" aria-label="Barras de actividad de A frente a B"></canvas><p class="chart-empty">Sin datos</p></div></div>
               </details>
               <details class="panel acc">
-                <summary><span class="acc-t"><h3>Calificaciones</h3><span class="sub">General, servicio, comida y lugar</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Calificaciones</h3><p class="sub">General, servicio, comida y lugar</p></hgroup></summary>
                 <div class="acc-body"><div class="chart-box"><canvas id="ch-cmp-cal" role="img" aria-label="Barras de calificaciones de A frente a B"></canvas><p class="chart-empty">Nadie calificó en estos periodos</p></div></div>
               </details>
               <details class="panel acc">
-                <summary><span class="acc-t"><h3>Visitas por hora</h3><span class="sub">Cuándo se llena el local</span></span></summary>
+                <summary><hgroup class="acc-t"><h3>Visitas por hora</h3><p class="sub">Cuándo se llena el local</p></hgroup></summary>
                 <div class="acc-body"><div class="chart-box"><canvas id="ch-cmp-hor" role="img" aria-label="Barras de visitas por hora de A frente a B"></canvas><p class="chart-empty">Sin visitas en estos periodos</p></div></div>
               </details>
+            </div>
             </div>
           </div>
         </div>
@@ -464,30 +492,30 @@
 
           <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
             <details class="panel acc lg:col-span-2" open>
-              <summary><span class="acc-t"><h3>Visitas por mes</h3><span class="sub">Últimos 12 meses, con los premios canjeados</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Visitas por mes</h3><p class="sub">Últimos 12 meses, con los premios canjeados</p></hgroup></summary>
               <div class="acc-body"><div class="chart-box"><canvas id="ac-mes" role="img" aria-label="Barras de las visitas y los premios canjeados del cliente en cada uno de los últimos 12 meses"></canvas><p class="chart-empty">Este cliente aún no ha venido</p></div></div>
             </details>
             <details class="panel acc" open>
-              <summary><span class="acc-t"><h3>Sus hábitos</h3><span class="sub">Cada cuánto viene y cuándo</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Sus hábitos</h3><p class="sub">Cada cuánto viene y cuándo</p></hgroup></summary>
               <div class="acc-body"><dl id="ac-hab" class="habitos"></dl></div>
             </details>
           </div>
 
           <div class="grid lg:grid-cols-3 gap-4 mt-4 items-start">
             <details class="panel acc">
-              <summary><span class="acc-t"><h3>Premios canjeados</h3><span class="sub">Fecha de cada premio</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Premios canjeados</h3><p class="sub">Fecha de cada premio</p></hgroup></summary>
               <div class="acc-body"><ul id="ac-canjes" class="space-y-2 text-sm"></ul><div id="ac-canjes-p" class="pager hidden"></div></div>
             </details>
             <details id="ac-aspecto" class="panel acc">
-              <summary><span class="acc-t"><h3>Promedio por aspecto</h3><span class="sub">Frente al promedio de todos los clientes</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Promedio por aspecto</h3><p class="sub">Frente al promedio de todos los clientes</p></hgroup></summary>
               <div class="acc-body"><div class="chart-box"><canvas id="ac-bar" role="img" aria-label="Barras del promedio de servicio, comida y lugar del cliente"></canvas><p class="chart-empty">Este cliente aún no califica</p></div></div>
             </details>
             <details id="ac-tiempo" class="panel acc">
-              <summary><span class="acc-t"><h3>Sus calificaciones en el tiempo</h3><span class="sub">Calificación general de cada visita</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Sus calificaciones en el tiempo</h3><p class="sub">Calificación general de cada visita</p></hgroup></summary>
               <div class="acc-body"><div class="chart-box"><canvas id="ac-hist" role="img" aria-label="Línea de la calificación general del cliente en cada visita calificada"></canvas><p class="chart-empty">Hacen falta al menos 2 calificaciones</p></div></div>
             </details>
             <details id="ac-ref" class="panel acc">
-              <summary><span class="acc-t"><h3>Referidos</h3><span class="sub">Quién lo refirió y a quiénes ha invitado</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Referidos</h3><p class="sub">Quién lo refirió y a quiénes ha invitado</p></hgroup></summary>
               <div class="acc-body">
                 <p id="ac-ref-por" class="font-semibold"></p>
                 <p id="ac-ref-s" class="text-[#A3A3A3] text-xs mt-1"></p>
@@ -495,7 +523,7 @@
               </div>
             </details>
             <details id="ac-platos" class="panel acc">
-              <summary><span class="acc-t"><h3>Lo que ha comido</h3><span class="sub">Lo que marcó al calificar sus visitas</span></span></summary>
+              <summary><hgroup class="acc-t"><h3>Lo que ha comido</h3><p class="sub">Lo que marcó al calificar sus visitas</p></hgroup></summary>
               <div class="acc-body">
                 <div id="ac-platos-b" class="platos-lista"></div>
                 <p id="ac-platos-s" class="text-[#A3A3A3] text-xs mt-3"></p>
@@ -506,11 +534,11 @@
           <p id="ac-sincal" class="text-[#A3A3A3] text-sm mt-4 hidden">Este cliente aún no califica: cuando lo haga, aquí verás sus promedios de servicio, comida y lugar.</p>
 
           <details id="ac-historial" class="panel acc mt-4">
-            <summary><span class="acc-t"><h3 id="ac-historial-t">Historial</h3><span class="sub">Cada visita y cada premio canjeado, de la más reciente a la más antigua</span></span></summary>
+            <summary><hgroup class="acc-t"><h3 id="ac-historial-t">Historial</h3><p class="sub">Cada visita y cada premio canjeado, de la más reciente a la más antigua</p></hgroup></summary>
             <div class="acc-body"><ul id="ac-historial-l" class="space-y-2 text-sm"></ul><div id="ac-historial-p" class="pager hidden"></div><p id="ac-historial-n" class="text-xs text-[#6b6b6b] mt-2 hidden"></p></div>
           </details>
 
-          <!-- Comentarios: cerrados por defecto para no ser intrusivos -->
+          <!-- Comentarios -->
           <details id="ac-com" class="comentarios mt-4">
             <summary><span id="ac-com-t">Comentarios</span></summary>
             <ul id="ac-com-l" class="mt-3 space-y-3"></ul>
@@ -519,26 +547,26 @@
 
         <div class="flex justify-between mt-10 text-xs text-[#A3A3A3]">
           <span class="flex gap-4">
-            <button id="a-excel" class="underline" title="Datos de contacto ocultos (3*****67, a***@correo.com)">Descargar Excel</button>
-            <button id="a-excel-full" class="underline" title="Incluye WhatsApp, correo y fecha de nacimiento completos">Excel completo</button>
-            <button id="a-seg-btn" class="underline" title="Contraseña y PIN de caja">Seguridad</button>
+            <button type="button" id="a-excel" class="underline" title="Datos de contacto ocultos (3*****67, a***@correo.com)">Descargar Excel</button>
+            <button type="button" id="a-excel-full" class="underline" title="Incluye WhatsApp, correo y fecha de nacimiento completos">Excel completo</button>
+            <button type="button" id="a-seg-btn" class="underline" title="Contraseña y PIN de caja">Seguridad</button>
           </span>
-          <button id="a-salir" class="underline">Salir del panel</button>
+          <button type="button" id="a-salir" class="underline">Salir del panel</button>
         </div>
       </div>
     </section>
 
-  <!-- TÉRMINOS Y CONDICIONES -->
-  <section id="view-terminos" class="view">
-    <h1 class="font-title text-2xl text-center mt-2">TÉRMINOS Y CONDICIONES</h1>
-    <p class="text-[#A3A3A3] text-sm mt-1 mb-5">Proximamente.</p>
-    <button type="button" data-go="registro" class="btn btn-red mt-6">VOLVER AL REGISTRO</button>
-  </section>
+    <!-- Términos y condiciones -->
+    <section id="view-terminos" class="view" aria-label="Términos y condiciones">
+      <h1 class="font-title text-2xl text-center mt-2">TÉRMINOS Y CONDICIONES</h1>
+      <p class="text-[#A3A3A3] text-sm mt-1 mb-5">Proximamente.</p>
+      <button type="button" data-go="registro" class="btn btn-red mt-6">VOLVER AL REGISTRO</button>
+    </section>
 
   </main>
 </div>
 
-<!-- ============ CALIFICACIÓN (aparece al sumar una visita) ============ -->
+<!-- Calificar la visita -->
 <div id="rate" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="rate-title">
   <form id="rate-form" class="relative w-full max-w-[450px] max-h-[94vh] overflow-y-auto bg-card border border-fire rounded-t-3xl sm:rounded-3xl p-6 shadow-[0_0_40px_rgba(230,46,45,.35)]" novalidate>
     <p class="text-ember text-xs tracking-[.25em] text-center">¡VISITA SUMADA!</p>
@@ -574,21 +602,21 @@
   </form>
 </div>
 
-<!-- ============ ¿QUIÉN TE INVITÓ? (solo una vez, al registrarse por primera vez) ============ -->
+<!-- ¿Quién te invitó? -->
 <div id="refq" class="fixed inset-0 z-[54] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="refq-title">
   <form id="refq-form" class="relative w-full max-w-[450px] bg-card border border-fire rounded-t-3xl sm:rounded-3xl p-6 shadow-[0_0_40px_rgba(230,46,45,.35)]" novalidate>
     <button id="refq-x" type="button" class="absolute top-3 right-4 text-[#A3A3A3] text-2xl leading-none p-2" aria-label="Cerrar, nadie me invitó">✕</button>
     <h2 id="refq-title" class="font-title text-2xl text-center mt-1">¿TE INVITÓ ALGUIEN?</h2>
     <p class="text-[#A3A3A3] text-sm text-center mt-1 mb-4">Escribe su código de referido. Si no te invitó nadie, cierra con la X.</p>
     <div class="flex gap-2">
-      <input id="refq-input" class="field !py-3 font-mono tracking-widest uppercase" placeholder="REF-XXXXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de quien te refirió">
+      <input id="refq-input" type="text" class="field !py-3 font-mono tracking-widest uppercase" placeholder="REF-XXXXXX" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de quien te refirió">
       <button id="refq-ok" class="btn btn-white !w-auto px-5 !py-3" type="submit">APLICAR</button>
     </div>
     <p id="refq-err" class="text-fire text-sm min-h-[1.25rem] mt-2 text-center" role="alert"></p>
   </form>
 </div>
 
-<!-- ============ CÓDIGO DE RECUPERACIÓN (se muestra una sola vez) ============ -->
+<!-- Código de recuperación -->
 <div id="cod-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="cod-titulo">
   <div class="w-full max-w-[450px] bg-card border border-fire rounded-3xl p-6 shadow-[0_0_40px_rgba(230,46,45,.35)]">
     <p class="text-ember text-xs tracking-[.25em] text-center">SOLO SE MUESTRA UNA VEZ</p>
@@ -601,19 +629,19 @@
   </div>
 </div>
 
-<!-- ============ EXCEL COMPLETO: pide el código de recuperación ============ -->
+<!-- Excel completo -->
 <div id="xl-modal" class="fixed inset-0 z-[66] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="xl-titulo">
   <form id="xl-form" class="w-full max-w-[420px] bg-card border border-fire rounded-3xl p-6">
     <h2 id="xl-titulo" class="font-title text-2xl text-center">EXCEL COMPLETO</h2>
     <p class="text-xs text-[#A3A3A3] mt-2 text-center">Escribe tu código de recuperación para descargar los datos completos. El código no se gasta.</p>
-    <input id="xl-codigo" type="text" autocomplete="off" class="mt-4 w-full rounded-xl bg-black border border-[#333] py-3 px-3 text-center font-mono tracking-widest" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <input id="xl-codigo" type="text" autocomplete="off" class="mt-4 w-full rounded-xl bg-black border border-[#333] py-3 px-3 text-center font-mono tracking-widest" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Código de recuperación">
     <p id="xl-error" class="text-ember text-xs mt-2 min-h-[1rem] text-center"></p>
     <button type="submit" class="btn btn-red mt-3">DESCARGAR</button>
     <button id="xl-cancelar" type="button" class="btn btn-white mt-2">CANCELAR</button>
   </form>
 </div>
 
-<!-- ============ ESCÁNER DE QR (cámara) ============ -->
+<!-- Escáner de QR -->
 <div id="scan" class="fixed inset-0 z-[58] hidden flex-col bg-black" role="dialog" aria-modal="true" aria-label="Escanear código QR">
   <video id="scan-video" class="absolute inset-0 w-full h-full object-cover" playsinline muted></video>
   <div class="relative flex-1 flex flex-col items-center justify-center px-6">
@@ -624,25 +652,47 @@
   <div class="relative p-6 pb-8"><button id="scan-close" type="button" class="btn btn-white max-w-[360px] mx-auto">CANCELAR</button></div>
 </div>
 
-<!-- ============ AVISO DE INACTIVIDAD ============ -->
+<!-- Aviso de inactividad -->
 <div id="idle-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-6" role="alertdialog" aria-modal="true" aria-labelledby="idle-title" aria-describedby="idle-desc">
   <div class="w-full max-w-[400px] bg-card border border-fire rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(230,46,45,.35)]">
     <p class="text-ember text-xs tracking-[.25em]">SESIÓN INACTIVA</p>
     <h2 id="idle-title" class="font-title text-2xl mt-1">¿SIGUES AHÍ?</h2>
     <p id="idle-desc" class="text-[#A3A3A3] text-sm mt-2">Por seguridad, tu sesión se cerrará automáticamente en</p>
-    <p id="idle-tiempo" class="font-display text-5xl text-ember my-3" aria-live="off">2:00</p>
+    <p id="idle-tiempo" class="font-display text-5xl text-ember my-3">2:00</p>
     <button id="idle-extender" type="button" class="w-full bg-fire hover:bg-fired text-white font-display text-xl tracking-wider rounded-xl py-3 transition-colors">EXTENDER SESIÓN</button>
     <button id="idle-salir" type="button" class="mt-3 text-[#A3A3A3] text-sm underline">Cerrar sesión ahora</button>
   </div>
 </div>
 
-<div id="toast" class="fixed left-1/2 bottom-6 -translate-x-1/2 translate-y-24 bg-white text-black font-semibold text-sm px-5 py-3 rounded-xl shadow-xl transition-transform duration-300 z-[60]"></div>
-    <button id="toro-secreto" type="button" aria-label="Puta Delicia BBQ" class="mt-5 mb-4 p-3 text-[#2b2b2b] transition-colors">
+<!-- Aviso flotante -->
+<div id="toast" role="status" aria-atomic="true" class="fixed left-1/2 bottom-6 -translate-x-1/2 translate-y-24 bg-white text-black font-semibold text-sm px-5 py-3 rounded-xl shadow-xl transition-transform duration-300 z-[60]"></div>
+
+<!-- Acceso oculto a caja -->
+  <button id="toro-secreto" type="button" aria-label="Puta Delicia BBQ" class="mt-5 mb-4 p-3 text-[#2b2b2b] transition-colors">
     <svg viewBox="0 0 200 64.7" class="w-14" aria-hidden="true"><use href="#toro"/></svg>
   </button>
 </div>
 
 <script src="vendor/qrcode.min.js" defer></script>
-<script src="app.js?v=vip7" defer></script>
+<script src="js/base.js?v=1" defer></script>
+<script src="js/sesion.js?v=2" defer></script>
+<script src="js/navegacion.js?v=2" defer></script>
+<script src="js/tarjeta.js?v=10" defer></script>
+<script src="js/registro.js?v=2" defer></script>
+<script src="js/calificar.js?v=1" defer></script>
+<script src="js/escaner.js?v=1" defer></script>
+<script src="js/caja.js?v=3" defer></script>
+<script src="js/admin/utilidades.js?v=2" defer></script>
+<script src="js/admin/acceso.js?v=2" defer></script>
+<script src="js/admin/seguridad.js?v=2" defer></script>
+<script src="js/admin/graficas.js?v=1" defer></script>
+<script src="js/admin/resumen.js?v=2" defer></script>
+<script src="js/admin/clientes.js?v=2" defer></script>
+<script src="js/admin/ficha.js?v=2" defer></script>
+<script src="js/admin/comparar.js?v=2" defer></script>
+<script src="js/admin/excel.js?v=1" defer></script>
+<script src="js/admin/panel.js?v=2" defer></script>
+<script src="js/inicio.js?v=3" defer></script>
+<script src="js/inactividad.js?v=1" defer></script>
 </body>
 </html>

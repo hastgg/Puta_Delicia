@@ -1,0 +1,24 @@
+table Horas
+	lineageTag: e96d0746-6316-4057-80a0-2b03f68c5246
+
+	column Hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 493e9bf6-680e-47aa-919c-2c6eed0fead6
+		summarizeBy: none
+		sourceColumn: [Hora]
+
+	column 'Hora del día'
+		dataType: string
+		lineageTag: 86804aca-4611-4ec3-95a2-590df080bb77
+		summarizeBy: none
+		sourceColumn: [Hora del día]
+		sortByColumn: Hora
+
+	partition Horas = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(GENERATESERIES(0, 23), "Hora", [Value],
+				    "Hora del día", IF(MOD([Value], 12) = 0, 12, MOD([Value], 12)) & IF([Value] < 12, "am", "pm"))
+

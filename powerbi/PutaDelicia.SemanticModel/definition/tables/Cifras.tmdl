@@ -1,0 +1,27 @@
+/// Filas de la tabla comparativa
+table 'Cifras'
+
+	column 'Cifra'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Cifra]
+		sortByColumn: 'Orden'
+
+	column 'Orden'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	column 'Actividad'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Actividad]
+		sortByColumn: 'Orden'
+
+	partition 'Cifras' = calculated
+		mode: import
+		source = ```
+			SELECTCOLUMNS({(1, "Clientes nuevos", "Nuevos"), (2, "Visitas", "Visitas"), (3, "Personas que vinieron", "Personas"), (4, "Premios canjeados", "Canjes"), (5, "Calificación general", "Calificación general"), (6, "Servicio", "Servicio"), (7, "Comida", "Comida"), (8, "Lugar", "Lugar"), (9, "Visitas calificadas", "Visitas calificadas"), (10, "Hora más llena", "Hora más llena"), (11, "Día más fuerte", "Día más fuerte")}, "Cifra", [Value2], "Orden", [Value1], "Actividad", [Value3])
+			```

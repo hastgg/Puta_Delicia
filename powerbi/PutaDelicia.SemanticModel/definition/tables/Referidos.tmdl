@@ -1,0 +1,53 @@
+/// Quién invitó a quién
+table Referidos
+	lineageTag: c68b7073-6404-4ed4-9a99-0cc9096dcbad
+
+	column fecha
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 14d29033-af8c-47b8-9a3d-c9937eefaeb9
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column quien_refirio_id
+		dataType: string
+		lineageTag: 5db8908c-ce29-4e36-b99e-37a1358e0f1b
+		summarizeBy: none
+		sourceColumn: quien_refirio_id
+
+	column referido_id
+		dataType: string
+		lineageTag: 73e8e8c4-905b-40e8-b5e8-fb6c837d15b2
+		summarizeBy: none
+		sourceColumn: referido_id
+
+	column via
+		dataType: string
+		lineageTag: 5a343ca6-a0f5-430d-b5ac-94e48e4a3ddc
+		summarizeBy: none
+		sourceColumn: via
+
+	column Dia
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: bb390d7e-987b-4061-a622-59b2bbe94e66
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Invitado = COALESCE(LOOKUPVALUE(Clientes[nombre], Clientes[id], Referidos[referido_id]), "(cliente eliminado)")
+		dataType: string
+		lineageTag: ba66e3dd-c42c-4aa1-9fc0-62d05d86f8de
+		summarizeBy: none
+
+	partition Referidos = m
+		mode: import
+		source =
+				let
+				    Datos = LeerTabla("referidos"),
+				    Tipos = Table.TransformColumnTypes(Datos, {{"fecha", type datetime}, {"quien_refirio_id", type text}, {"referido_id", type text}, {"via", type text}}, "en-US"),
+				    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha] = null then null else Date.From([fecha]), type date)
+				in
+				    Dia
+

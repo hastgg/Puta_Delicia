@@ -1,0 +1,52 @@
+/// Día contra día
+table EjeComparar
+	lineageTag: 038de003-9f22-49a5-af50-3b2d9c1b17f3
+
+	column Comparar
+		dataType: string
+		isHidden
+		lineageTag: f768c8c5-82d2-4a7f-9db1-c2c15b57f853
+		summarizeBy: none
+		sourceColumn: [Comparar]
+
+	column Pos
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2caea65-a014-4b03-aa80-56a74b64911c
+		summarizeBy: none
+		sourceColumn: [Pos]
+
+	column Día
+		dataType: string
+		lineageTag: 7693d266-f110-4bf6-9676-78a6b67a1335
+		summarizeBy: none
+		sourceColumn: [Día]
+		sortByColumn: Pos
+
+	column DiaA
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 0343f1fb-cd7d-4b32-87e4-53d15c3dab8f
+		summarizeBy: none
+		sourceColumn: [DiaA]
+
+	column DiaB
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: c1608ce9-9bb1-4b89-9dc6-48fdd297e78b
+		summarizeBy: none
+		sourceColumn: [DiaB]
+
+	partition EjeComparar = calculated
+		mode: import
+		source =
+				VAR c = SELECTCOLUMNS(Comparaciones, "Comparar", Comparaciones[Comparar] & "", "o", Comparaciones[Orden], "ai", Comparaciones[AIni], "af", Comparaciones[AFin], "bi", Comparaciones[BIni], "bf", Comparaciones[BFin])
+				VAR n = SELECTCOLUMNS(GENERATESERIES(1, 31), "Pos", [Value])
+				VAR x = FILTER(CROSSJOIN(c, n), [ai] + [Pos] - 1 <= [af] || [bi] + [Pos] - 1 <= [bf])
+				RETURN SELECTCOLUMNS(x, "Comparar", [Comparar], "Pos", [Pos] + IF([o] = 1, 0, 100),
+				    "Día", IF([o] = 1, FORMAT(DATE(2024, 1, [Pos]), "ddd", "es-CO"), "" & [Pos]),
+				    "DiaA", IF([ai] + [Pos] - 1 <= [af], [ai] + [Pos] - 1), "DiaB", IF([bi] + [Pos] - 1 <= [bf], [bi] + [Pos] - 1))
+

@@ -1,8 +1,5 @@
 'use strict';
-/**
- * Pruebas de las métricas para decidir (lib/estadisticas.js): periodo anterior, variación (▲ / ▼) y clientes que dejaron de venir.
- * Son funciones puras. Los casos delicados: cruces de mes/año, división entre cero y la medianoche de Bogotá (UTC-5).
- */
+// Periodo anterior, variación e inactivos
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../lib/estadisticas');
@@ -22,7 +19,8 @@ test('periodoAnterior: un solo día → el día anterior', () => {
 test('periodoAnterior: cruza mes y año, y tiene la misma duración', () => {
   const a = E.periodoAnterior('2026-01-05', '2026-01-11');
   assert.deepEqual(a, { ini: '2025-12-29', fin: '2026-01-04' });
-  const largo = E.periodoAnterior('2026-02-01', '2026-03-02');          // 30 días
+  // 30 días
+  const largo = E.periodoAnterior('2026-02-01', '2026-03-02');
   assert.equal(largo.fin, '2026-01-31');
   assert.equal(largo.ini, '2026-01-02');
 });
@@ -62,13 +60,17 @@ test('variacion: el porcentaje se redondea a 3 decimales (12,3 %)', () => {
 /* ---------- Días sin venir ---------- */
 
 test('diasDesde: la misma noche, 11:59 p. m. y 12:00 a. m. de Bogotá, son días distintos', () => {
-  const ult = d('2026-11-18T04:59:00Z');                                // 17 nov, 11:59 p. m. en Bogotá
-  assert.equal(E.diasDesde(ult, d('2026-11-18T04:59:30Z')), 0);         // aún es 17 nov
-  assert.equal(E.diasDesde(ult, d('2026-11-18T05:00:00Z')), 1);         // ya es 18 nov
+  // 17 nov, 11:59 p. m. en Bogotá
+  const ult = d('2026-11-18T04:59:00Z');
+  // aún es 17 nov
+  assert.equal(E.diasDesde(ult, d('2026-11-18T04:59:30Z')), 0);
+  // ya es 18 nov
+  assert.equal(E.diasDesde(ult, d('2026-11-18T05:00:00Z')), 1);
 });
 
 test('diasDesde: no depende de la hora del día, solo del calendario', () => {
-  const ult = d('2026-11-01T15:00:00Z');                                // 1 nov, 10 a. m.
+  // 1 nov, 10 a. m.
+  const ult = d('2026-11-01T15:00:00Z');
   assert.equal(E.diasDesde(ult, d('2026-11-18T14:00:00Z')), 17);
   assert.equal(E.diasDesde(ult, d('2026-11-18T23:00:00Z')), 17);
 });
@@ -84,10 +86,13 @@ test('limiteInactividad: es la medianoche de Bogotá, 29 días antes de hoy', ()
 });
 
 test('limiteInactividad coincide con diasDesde: justo en el borde de los 30 días', () => {
-  const hoy = '2026-11-18', ahora = d('2026-11-18T20:00:00Z');
+  const hoy = '2026-11-18';
+  const ahora = d('2026-11-18T20:00:00Z');
   const limite = E.limiteInactividad(hoy, 30);
-  const ultimoDia29 = d('2026-10-20T05:00:00Z');                        // 20 oct, 12:00 a. m. → hace 29 días: todavía NO está inactivo
-  const ultimoDia30 = d('2026-10-20T04:59:00Z');                        // 19 oct, 11:59 p. m. → hace 30 días: SÍ
+  // 20 oct, 12:00 a. m. → hace 29 días: todavía NO está inactivo
+  const ultimoDia29 = d('2026-10-20T05:00:00Z');
+  // 19 oct, 11:59 p. m. → hace 30 días: SÍ
+  const ultimoDia30 = d('2026-10-20T04:59:00Z');
   assert.equal(E.diasDesde(ultimoDia29, ahora), 29);
   assert.equal(E.diasDesde(ultimoDia30, ahora), 30);
   assert.equal(ultimoDia29 < limite, false);

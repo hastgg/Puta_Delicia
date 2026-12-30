@@ -1,0 +1,867 @@
+/// Todas las cifras del informe
+table 'Medidas'
+
+	measure 'Ini' = ```
+			MIN(EjeSerie[Desde])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Resumen
+
+	measure 'Fin' = ```
+			MAX(EjeSerie[Hasta])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Resumen
+
+	measure 'A ini' = ```
+			MIN(EjeComparar[DiaA])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Comparar
+
+	measure 'A fin' = ```
+			MAX(EjeComparar[DiaA])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Comparar
+
+	measure 'B ini' = ```
+			MIN(EjeComparar[DiaB])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Comparar
+
+	measure 'B fin' = ```
+			MAX(EjeComparar[DiaB])
+			```
+		formatString: d mmm yyyy
+		displayFolder: Comparar
+
+	measure 'Nuevos' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Visitas' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Distintos' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(DISTINCTCOUNT(Movimientos[id]), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Canjes' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Nota media' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), ROUND(CALCULATE(AVERAGE(Notas[Nota]), Notas[Dia] >= i, Notas[Dia] <= f), 2))
+			```
+		formatString: 0.0
+		displayFolder: Resumen
+
+	measure 'General' = ```
+			CALCULATE([Nota media], Aspectos[Aspecto] = "General")
+			```
+		formatString: 0.0 ★
+		displayFolder: Resumen
+
+	measure 'N calificaciones' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "General", Notas[Dia] >= i, Notas[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Tasa de respuesta' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN IF(NOT ISBLANK(i), VAR cerradas = CALCULATE(COUNTROWS(Calificaciones), Calificaciones[estado] <> "Pendiente", Calificaciones[Dia] >= i, Calificaciones[Dia] <= f)
+			RETURN IF(cerradas > 0, ROUND([N calificaciones] / cerradas, 3)))
+			```
+		formatString: 0 %
+		displayFolder: Resumen
+
+	measure 'Hora pico' = ```
+			VAR t = ADDCOLUMNS(ALL(Horas), "n", [Visitas])
+			VAR mx = MAXX(t, [n])
+			RETURN IF(mx > 0, MINX(FILTER(t, [n] = mx), Horas[Hora]))
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Hora más llena' = ```
+			VAR h = [Hora pico]
+			RETURN IF(ISBLANK(h), "–", LOOKUPVALUE(Horas[Hora del día], Horas[Hora], h) & " (" & CALCULATE([Visitas], ALL(Horas), Horas[Hora] = h) & ")")
+			```
+		displayFolder: Resumen
+
+	measure 'Día más fuerte' = ```
+			VAR t = ADDCOLUMNS(ALL(DiasSemana), "n", [Visitas])
+			VAR mx = MAXX(t, [n])
+			VAR d = MINX(FILTER(t, [n] = mx), DiasSemana[DiaSemana])
+			RETURN IF(mx > 0, LOOKUPVALUE(DiasSemana[Día largo], DiasSemana[DiaSemana], d) & " (" & mx & ")", "–")
+			```
+		displayFolder: Resumen
+
+	measure 'Nuevos ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Visitas ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Distintos ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(DISTINCTCOUNT(Movimientos[id]), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Canjes ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Nota media ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), ROUND(CALCULATE(AVERAGE(Notas[Nota]), Notas[Dia] >= i, Notas[Dia] <= f), 2))
+			```
+		formatString: 0.0
+		displayFolder: Periodo anterior
+
+	measure 'General ant.' = ```
+			CALCULATE([Nota media ant.], Aspectos[Aspecto] = "General")
+			```
+		formatString: 0.0 ★
+		displayFolder: Periodo anterior
+
+	measure 'Calificaciones ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "General", Notas[Dia] >= i, Notas[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Tasa de respuesta ant.' = ```
+			VAR i = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - ([Fin] - [Ini] + 1))
+			VAR f = IF(SELECTEDVALUE(Rango[Rango]) <> "Todo", [Ini] - 1)
+			RETURN IF(NOT ISBLANK(i), VAR cerradas = CALCULATE(COUNTROWS(Calificaciones), Calificaciones[estado] <> "Pendiente", Calificaciones[Dia] >= i, Calificaciones[Dia] <= f)
+			RETURN IF(cerradas > 0, ROUND([Calificaciones ant.] / cerradas, 3)))
+			```
+		formatString: 0 %
+		displayFolder: Periodo anterior
+
+	measure 'Hora pico ant.' = ```
+			VAR t = ADDCOLUMNS(ALL(Horas), "n", [Visitas ant.])
+			VAR mx = MAXX(t, [n])
+			RETURN IF(mx > 0, MINX(FILTER(t, [n] = mx), Horas[Hora]))
+			```
+		formatString: 0
+		displayFolder: Periodo anterior
+
+	measure 'Hora más llena ant.' = ```
+			VAR h = [Hora pico ant.]
+			RETURN IF(ISBLANK(h), "–", LOOKUPVALUE(Horas[Hora del día], Horas[Hora], h) & " (" & CALCULATE([Visitas ant.], ALL(Horas), Horas[Hora] = h) & ")")
+			```
+		displayFolder: Periodo anterior
+
+	measure 'Día más fuerte ant.' = ```
+			VAR t = ADDCOLUMNS(ALL(DiasSemana), "n", [Visitas ant.])
+			VAR mx = MAXX(t, [n])
+			VAR d = MINX(FILTER(t, [n] = mx), DiasSemana[DiaSemana])
+			RETURN IF(mx > 0, LOOKUPVALUE(DiasSemana[Día largo], DiasSemana[DiaSemana], d) & " (" & mx & ")", "–")
+			```
+		displayFolder: Periodo anterior
+
+	measure 'Nuevos A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Visitas A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Distintos A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(DISTINCTCOUNT(Movimientos[id]), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Canjes A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Nota media A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), ROUND(CALCULATE(AVERAGE(Notas[Nota]), Notas[Dia] >= i, Notas[Dia] <= f), 2))
+			```
+		formatString: 0.0
+		displayFolder: Comparar
+
+	measure 'General A' = ```
+			CALCULATE([Nota media A], Aspectos[Aspecto] = "General")
+			```
+		formatString: 0.0 ★
+		displayFolder: Comparar
+
+	measure 'Calificaciones A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "General", Notas[Dia] >= i, Notas[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Tasa de respuesta A' = ```
+			VAR i = [A ini]
+			VAR f = [A fin]
+			RETURN IF(NOT ISBLANK(i), VAR cerradas = CALCULATE(COUNTROWS(Calificaciones), Calificaciones[estado] <> "Pendiente", Calificaciones[Dia] >= i, Calificaciones[Dia] <= f)
+			RETURN IF(cerradas > 0, ROUND([Calificaciones A] / cerradas, 3)))
+			```
+		formatString: 0 %
+		displayFolder: Comparar
+
+	measure 'Hora pico A' = ```
+			VAR t = ADDCOLUMNS(ALL(Horas), "n", [Visitas A])
+			VAR mx = MAXX(t, [n])
+			RETURN IF(mx > 0, MINX(FILTER(t, [n] = mx), Horas[Hora]))
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Hora más llena A' = ```
+			VAR h = [Hora pico A]
+			RETURN IF(ISBLANK(h), "–", LOOKUPVALUE(Horas[Hora del día], Horas[Hora], h) & " (" & CALCULATE([Visitas A], ALL(Horas), Horas[Hora] = h) & ")")
+			```
+		displayFolder: Comparar
+
+	measure 'Día más fuerte A' = ```
+			VAR t = ADDCOLUMNS(ALL(DiasSemana), "n", [Visitas A])
+			VAR mx = MAXX(t, [n])
+			VAR d = MINX(FILTER(t, [n] = mx), DiasSemana[DiaSemana])
+			RETURN IF(mx > 0, LOOKUPVALUE(DiasSemana[Día largo], DiasSemana[DiaSemana], d) & " (" & mx & ")", "–")
+			```
+		displayFolder: Comparar
+
+	measure 'Nuevos B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Clientes), Clientes[Dia] >= i, Clientes[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Visitas B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Distintos B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(DISTINCTCOUNT(Movimientos[id]), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Canjes B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Nota media B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), ROUND(CALCULATE(AVERAGE(Notas[Nota]), Notas[Dia] >= i, Notas[Dia] <= f), 2))
+			```
+		formatString: 0.0
+		displayFolder: Comparar
+
+	measure 'General B' = ```
+			CALCULATE([Nota media B], Aspectos[Aspecto] = "General")
+			```
+		formatString: 0.0 ★
+		displayFolder: Comparar
+
+	measure 'Calificaciones B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "General", Notas[Dia] >= i, Notas[Dia] <= f) + 0)
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Tasa de respuesta B' = ```
+			VAR i = [B ini]
+			VAR f = [B fin]
+			RETURN IF(NOT ISBLANK(i), VAR cerradas = CALCULATE(COUNTROWS(Calificaciones), Calificaciones[estado] <> "Pendiente", Calificaciones[Dia] >= i, Calificaciones[Dia] <= f)
+			RETURN IF(cerradas > 0, ROUND([Calificaciones B] / cerradas, 3)))
+			```
+		formatString: 0 %
+		displayFolder: Comparar
+
+	measure 'Hora pico B' = ```
+			VAR t = ADDCOLUMNS(ALL(Horas), "n", [Visitas B])
+			VAR mx = MAXX(t, [n])
+			RETURN IF(mx > 0, MINX(FILTER(t, [n] = mx), Horas[Hora]))
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Hora más llena B' = ```
+			VAR h = [Hora pico B]
+			RETURN IF(ISBLANK(h), "–", LOOKUPVALUE(Horas[Hora del día], Horas[Hora], h) & " (" & CALCULATE([Visitas B], ALL(Horas), Horas[Hora] = h) & ")")
+			```
+		displayFolder: Comparar
+
+	measure 'Día más fuerte B' = ```
+			VAR t = ADDCOLUMNS(ALL(DiasSemana), "n", [Visitas B])
+			VAR mx = MAXX(t, [n])
+			VAR d = MINX(FILTER(t, [n] = mx), DiasSemana[DiaSemana])
+			RETURN IF(mx > 0, LOOKUPVALUE(DiasSemana[Día largo], DiasSemana[DiaSemana], d) & " (" & mx & ")", "–")
+			```
+		displayFolder: Comparar
+
+	measure 'Servicio' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "Servicio", Notas[Dia] >= i, Notas[Dia] <= f) + 0
+			```
+		formatString: 0
+		displayFolder: Estrellas
+
+	measure 'Comida' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "Comida", Notas[Dia] >= i, Notas[Dia] <= f) + 0
+			```
+		formatString: 0
+		displayFolder: Estrellas
+
+	measure 'Lugar' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "Lugar", Notas[Dia] >= i, Notas[Dia] <= f) + 0
+			```
+		formatString: 0
+		displayFolder: Estrellas
+
+	measure 'Veces comido' = ```
+			VAR i = [Ini]
+			VAR f = [Fin]
+			RETURN CALCULATE(COUNTROWS(Platos), Platos[Dia] >= i, Platos[Dia] <= f)
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Clientes registrados' = ```
+			COUNTROWS(Clientes) + 0
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Visitas hoy' = ```
+			VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+			RETURN CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] = h) + 0
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Distintos hoy' = ```
+			VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+			RETURN CALCULATE(DISTINCTCOUNT(Movimientos[id]), Movimientos[tipo] = "VISITA", Movimientos[Dia] = h) + 0
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Calificación del periodo' = ```
+			IF(ISBLANK([General]), "–", FORMAT([General], "0.0", "es-CO") & " ★")
+			```
+		displayFolder: Textos
+
+	measure 'Calificación del cliente' = ```
+			IF(ISBLANK([Su calificación]), "–", FORMAT([Su calificación], "0.0", "es-CO") & " ★")
+			```
+		displayFolder: Textos
+
+	measure 'Texto actualizado' = ```
+			"Actualizado: " & FORMAT(MAX(Info[Actualizado]), "d mmm yyyy h:nn AM/PM", "es-CO")
+			```
+		displayFolder: Textos
+
+	measure 'Texto nuevos' = ```
+			IF([Nuevos] > 0, "+" & [Nuevos] & " en el periodo", "ninguno nuevo en el periodo")
+			```
+		displayFolder: Textos
+
+	measure 'Texto hoy' = ```
+			[Distintos hoy] & IF([Distintos hoy] = 1, " persona vino", " personas vinieron")
+			```
+		displayFolder: Textos
+
+	measure 'Texto distintos' = ```
+			[Distintos] & IF([Distintos] = 1, " persona vino", " personas vinieron")
+			```
+		displayFolder: Textos
+
+	measure 'Texto calificaciones' = ```
+			IF([N calificaciones] = 0, "sin calificaciones", [N calificaciones] & IF([N calificaciones] = 1, " calificación", " calificaciones"))
+			```
+		displayFolder: Textos
+
+	measure 'Texto respuesta' = ```
+			IF(ISBLANK([Tasa de respuesta]), "De 1 a 5 estrellas", "De 1 a 5 · " & ROUND([Tasa de respuesta] * 100, 0) & "% de las visitas fue calificada")
+			```
+		displayFolder: Textos
+
+	measure 'Texto hora' = ```
+			IF(ISBLANK([Hora pico]), "Visitas por hora del día", "Hora más llena: " & [Hora más llena])
+			```
+		displayFolder: Textos
+
+	measure 'Texto mapa' = ```
+			VAR t = FILTER(ADDCOLUMNS(CROSSJOIN(ALL(DiasSemana), ALL(Horas)), "n", [Visitas]), [n] > 0)
+			VAR x = TOPN(1, t, [n], DESC, DiasSemana[DiaSemana], ASC, Horas[Hora], ASC)
+			RETURN IF(ISEMPTY(t), "Cuándo se llena el local", "Más lleno: " & LOWER(MAXX(x, DiasSemana[Día largo])) & " " & MAXX(x, Horas[Hora del día]) & " (" & MAXX(x, [n]) & " visitas) · Día más fuerte: " & [Día más fuerte])
+			```
+		displayFolder: Textos
+
+	measure 'Cambio nuevos' = ```
+			VAR a = [Nuevos]
+			VAR p = [Nuevos ant.]
+			VAR d = ROUND(a - p, 2)
+			RETURN IF(ISBLANK(a) || ISBLANK(p), " ", IF(d = 0, "Igual que el periodo anterior", IF(d > 0, "▲ ", "▼ ") & IF(p < 10, ABS(d) & IF(d > 0, " más", " menos") & " (antes: " & p & ")", ROUND(ROUND(ABS(d) / p, 3) * 100, 0) & "% vs. periodo anterior")))
+			```
+		displayFolder: Textos
+
+	measure 'Color nuevos' = ```
+			VAR p = [Nuevos ant.]
+			VAR d = ROUND([Nuevos] - p, 2)
+			RETURN SWITCH(TRUE(), ISBLANK(p) || d = 0, "#A3A3A3", d > 0, "#4ADE80", "#F87171")
+			```
+		displayFolder: Colores
+
+	measure 'Cambio visitas' = ```
+			VAR a = [Visitas]
+			VAR p = [Visitas ant.]
+			VAR d = ROUND(a - p, 2)
+			RETURN IF(ISBLANK(a) || ISBLANK(p), " ", IF(d = 0, "Igual que el periodo anterior", IF(d > 0, "▲ ", "▼ ") & IF(p < 10, ABS(d) & IF(d > 0, " más", " menos") & " (antes: " & p & ")", ROUND(ROUND(ABS(d) / p, 3) * 100, 0) & "% vs. periodo anterior")))
+			```
+		displayFolder: Textos
+
+	measure 'Color visitas' = ```
+			VAR p = [Visitas ant.]
+			VAR d = ROUND([Visitas] - p, 2)
+			RETURN SWITCH(TRUE(), ISBLANK(p) || d = 0, "#A3A3A3", d > 0, "#4ADE80", "#F87171")
+			```
+		displayFolder: Colores
+
+	measure 'Cambio canjes' = ```
+			VAR a = [Canjes]
+			VAR p = [Canjes ant.]
+			VAR d = ROUND(a - p, 2)
+			RETURN IF(ISBLANK(a) || ISBLANK(p), " ", IF(d = 0, "Igual que el periodo anterior", IF(d > 0, "▲ ", "▼ ") & IF(p < 10, ABS(d) & IF(d > 0, " más", " menos") & " (antes: " & p & ")", ROUND(ROUND(ABS(d) / p, 3) * 100, 0) & "% vs. periodo anterior")))
+			```
+		displayFolder: Textos
+
+	measure 'Color canjes' = ```
+			VAR p = [Canjes ant.]
+			VAR d = ROUND([Canjes] - p, 2)
+			RETURN SWITCH(TRUE(), ISBLANK(p) || d = 0, "#A3A3A3", d > 0, "#4ADE80", "#F87171")
+			```
+		displayFolder: Colores
+
+	measure 'Cambio general' = ```
+			VAR a = [General]
+			VAR p = [General ant.]
+			VAR d = ROUND(a - p, 2)
+			RETURN IF(ISBLANK(a) || ISBLANK(p), " ", IF(d = 0, "Igual que el periodo anterior", IF(d > 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0") & " ★ vs. periodo anterior"))
+			```
+		displayFolder: Textos
+
+	measure 'Color general' = ```
+			VAR p = [General ant.]
+			VAR d = ROUND([General] - p, 2)
+			RETURN SWITCH(TRUE(), ISBLANK(p) || d = 0, "#A3A3A3", d > 0, "#4ADE80", "#F87171")
+			```
+		displayFolder: Colores
+
+	measure 'Visitas por hora' = ```
+			VAR t = FILTER(ADDCOLUMNS(ALL(Horas), "n", CALCULATE([Visitas], ALL(DiasSemana))), [n] > 0)
+			VAR h = MAX(Horas[Hora])
+			RETURN IF(h >= MINX(t, Horas[Hora]) && h <= MAXX(t, Horas[Hora]) && NOT ISEMPTY(t), [Visitas])
+			```
+		formatString: 0
+		displayFolder: Resumen
+
+	measure 'Color hora' = ```
+			IF(MAX(Horas[Hora]) = [Hora pico], "#E62E2D", "#5C1615")
+			```
+		displayFolder: Colores
+
+	measure 'Color mapa' = ```
+			VAR n = [Visitas]
+			VAR mx = MAXX(CROSSJOIN(ALL(DiasSemana), ALL(Horas)), [Visitas])
+			RETURN IF(n > 0, "rgba(230,46,45," & FORMAT(0.15 + 0.84 * n / mx, "0.00", "en-US") & ")", "#1A1A1A")
+			```
+		displayFolder: Colores
+
+	measure 'Color texto mapa' = ```
+			IF([Visitas] > 0, "#FFFFFF", "#1A1A1A")
+			```
+		displayFolder: Colores
+
+	measure 'Valor A' = ```
+			SWITCH(SELECTEDVALUE(Cifras[Orden]), 1, [Nuevos A], 2, [Visitas A], 3, [Distintos A], 4, [Canjes A])
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Periodo A' = ```
+			SWITCH(SELECTEDVALUE(Cifras[Orden]), 1, "" & [Nuevos A], 2, "" & [Visitas A], 3, "" & [Distintos A], 4, "" & [Canjes A],
+			    5, IF(ISBLANK(CALCULATE([Nota media A], Aspectos[Aspecto] = "General")), "–", FORMAT(CALCULATE([Nota media A], Aspectos[Aspecto] = "General"), "0.0", "es-CO") & " ★"),
+			    6, IF(ISBLANK(CALCULATE([Nota media A], Aspectos[Aspecto] = "Servicio")), "–", FORMAT(CALCULATE([Nota media A], Aspectos[Aspecto] = "Servicio"), "0.0", "es-CO") & " ★"),
+			    7, IF(ISBLANK(CALCULATE([Nota media A], Aspectos[Aspecto] = "Comida")), "–", FORMAT(CALCULATE([Nota media A], Aspectos[Aspecto] = "Comida"), "0.0", "es-CO") & " ★"),
+			    8, IF(ISBLANK(CALCULATE([Nota media A], Aspectos[Aspecto] = "Lugar")), "–", FORMAT(CALCULATE([Nota media A], Aspectos[Aspecto] = "Lugar"), "0.0", "es-CO") & " ★"),
+			    9, IF(ISBLANK([Tasa de respuesta A]), "–", ROUND([Tasa de respuesta A] * 100, 0) & " %"),
+			    10, [Hora más llena A], 11, [Día más fuerte A])
+			```
+		displayFolder: Comparar
+
+	measure 'Fechas A' = ```
+			"Actual: " & FORMAT([A ini], "d mmm", "es-CO") & " – " & FORMAT([A fin], "d mmm yyyy", "es-CO")
+			```
+		displayFolder: Comparar
+
+	measure 'Visitas hora A' = ```
+			VAR t = FILTER(ADDCOLUMNS(ALL(Horas), "n", [Visitas A] + [Visitas B]), [n] > 0)
+			VAR h = MAX(Horas[Hora])
+			RETURN IF(h >= MINX(t, Horas[Hora]) && h <= MAXX(t, Horas[Hora]) && NOT ISEMPTY(t), [Visitas A])
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Nota A' = ```
+			[Nota media A] + 0
+			```
+		formatString: 0.0
+		displayFolder: Comparar
+
+	measure 'Valor B' = ```
+			SWITCH(SELECTEDVALUE(Cifras[Orden]), 1, [Nuevos B], 2, [Visitas B], 3, [Distintos B], 4, [Canjes B])
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Periodo B' = ```
+			SWITCH(SELECTEDVALUE(Cifras[Orden]), 1, "" & [Nuevos B], 2, "" & [Visitas B], 3, "" & [Distintos B], 4, "" & [Canjes B],
+			    5, IF(ISBLANK(CALCULATE([Nota media B], Aspectos[Aspecto] = "General")), "–", FORMAT(CALCULATE([Nota media B], Aspectos[Aspecto] = "General"), "0.0", "es-CO") & " ★"),
+			    6, IF(ISBLANK(CALCULATE([Nota media B], Aspectos[Aspecto] = "Servicio")), "–", FORMAT(CALCULATE([Nota media B], Aspectos[Aspecto] = "Servicio"), "0.0", "es-CO") & " ★"),
+			    7, IF(ISBLANK(CALCULATE([Nota media B], Aspectos[Aspecto] = "Comida")), "–", FORMAT(CALCULATE([Nota media B], Aspectos[Aspecto] = "Comida"), "0.0", "es-CO") & " ★"),
+			    8, IF(ISBLANK(CALCULATE([Nota media B], Aspectos[Aspecto] = "Lugar")), "–", FORMAT(CALCULATE([Nota media B], Aspectos[Aspecto] = "Lugar"), "0.0", "es-CO") & " ★"),
+			    9, IF(ISBLANK([Tasa de respuesta B]), "–", ROUND([Tasa de respuesta B] * 100, 0) & " %"),
+			    10, [Hora más llena B], 11, [Día más fuerte B])
+			```
+		displayFolder: Comparar
+
+	measure 'Fechas B' = ```
+			"Anterior: " & FORMAT([B ini], "d mmm", "es-CO") & " – " & FORMAT([B fin], "d mmm yyyy", "es-CO")
+			```
+		displayFolder: Comparar
+
+	measure 'Visitas hora B' = ```
+			VAR t = FILTER(ADDCOLUMNS(ALL(Horas), "n", [Visitas A] + [Visitas B]), [n] > 0)
+			VAR h = MAX(Horas[Hora])
+			RETURN IF(h >= MINX(t, Horas[Hora]) && h <= MAXX(t, Horas[Hora]) && NOT ISEMPTY(t), [Visitas B])
+			```
+		formatString: 0
+		displayFolder: Comparar
+
+	measure 'Nota B' = ```
+			[Nota media B] + 0
+			```
+		formatString: 0.0
+		displayFolder: Comparar
+
+	measure 'Cambio' = ```
+			VAR o = SELECTEDVALUE(Cifras[Orden])
+			VAR asp = SWITCH(o, 5, "General", 6, "Servicio", 7, "Comida", 8, "Lugar")
+			VAR a = IF(o <= 4, [Valor A], IF(o <= 8, CALCULATE([Nota media A], Aspectos[Aspecto] = asp), IF(o = 9, [Tasa de respuesta A])))
+			VAR b = IF(o <= 4, [Valor B], IF(o <= 8, CALCULATE([Nota media B], Aspectos[Aspecto] = asp), IF(o = 9, [Tasa de respuesta B])))
+			VAR d = IF(NOT ISBLANK(a) && NOT ISBLANK(b), IF(o <= 4, a - b, IF(o <= 8, ROUND(a - b, 1), ROUND((a - b) * 100, 0))))
+			VAR f = IF(d > 0, "▲ +", "▼ −")
+			RETURN IF(ISBLANK(d), " ", IF(d = 0, "=",
+			    IF(o <= 4, IF(b = 0, f & ABS(d) & " (antes 0)", f & ABS(ROUND(d / b * 100, 0)) & " % (" & IF(d > 0, "+", "−") & ABS(d) & ")"),
+			    IF(o <= 8, f & FORMAT(ABS(d), "0.0", "es-CO") & " ★", f & ABS(d) & " pts"))))
+			```
+		displayFolder: Comparar
+
+	measure 'Color cambio' = ```
+			VAR o = SELECTEDVALUE(Cifras[Orden])
+			VAR asp = SWITCH(o, 5, "General", 6, "Servicio", 7, "Comida", 8, "Lugar")
+			VAR a = IF(o <= 4, [Valor A], IF(o <= 8, CALCULATE([Nota media A], Aspectos[Aspecto] = asp), IF(o = 9, [Tasa de respuesta A])))
+			VAR b = IF(o <= 4, [Valor B], IF(o <= 8, CALCULATE([Nota media B], Aspectos[Aspecto] = asp), IF(o = 9, [Tasa de respuesta B])))
+			VAR d = IF(NOT ISBLANK(a) && NOT ISBLANK(b), IF(o <= 4, a - b, IF(o <= 8, ROUND(a - b, 1), ROUND((a - b) * 100, 0))))
+			RETURN IF(ISBLANK(d) || d = 0, "#A3A3A3", IF(d > 0, "#4ADE80", "#F87171"))
+			```
+		displayFolder: Colores
+
+	measure 'Conclusión' = ```
+			VAR a = [Visitas A]
+			VAR b = [Visitas B]
+			VAR d = a - b
+			VAR vis = IF(a + b = 0, "Sin visitas en estos periodos", IF(d = 0, "Visitas iguales", "Visitas " & IF(d > 0, "▲ ", "▼ ") & IF(b = 0, IF(d > 0, "+", "−") & ABS(d) & " (antes 0)", ABS(ROUND(d / b * 100, 0)) & " % (" & IF(d > 0, "+", "−") & ABS(d) & ")")))
+			VAR ga = [General A]
+			VAR gb = [General B]
+			VAR dc = ROUND(ga - gb, 1)
+			RETURN vis & IF(NOT ISBLANK(ga) && NOT ISBLANK(gb),
+			    IF(d <> 0 && dc <> 0 && SIGN(d) <> SIGN(dc), ", pero ", " y ") & IF(dc = 0, "calificación igual", "calificación " & IF(dc > 0, "▲ ", "▼ ") & FORMAT(ABS(dc), "0.0", "es-CO") & " ★"))
+			```
+		displayFolder: Comparar
+
+	measure 'Nota comparación' = ```
+			VAR n = INT(MAX(Comparaciones[AFin]) - MAX(Comparaciones[AIni])) + 1
+			RETURN IF(MAX(Comparaciones[BFin]) < MAX(Comparaciones[BFinPedido]), "Comparación pareja: los primeros " & n & IF(n = 1, " día", " días") & " de cada periodo.", " ")
+			```
+		displayFolder: Comparar
+
+	measure 'Veces que ha venido' = ```
+			CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA") + 0
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Premios canjeados' = ```
+			MAX(SUM(Clientes[canjes]), CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE")) + 0
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Tarjeta actual' = ```
+			IF(HASONEVALUE(Clientes[id]), IF(SELECTEDVALUE(Clientes[vip]) = "SI", "VIP Gold", SELECTEDVALUE(Clientes[puntos]) & " / 10"), "–")
+			```
+		displayFolder: Cliente
+
+	measure 'Su calificación' = ```
+			ROUND(CALCULATE(AVERAGE(Notas[Nota]), Aspectos[Aspecto] = "General"), 2)
+			```
+		formatString: 0.0 ★
+		displayFolder: Cliente
+
+	measure 'Su nota' = ```
+			ROUND(AVERAGE(Notas[Nota]), 2) + 0
+			```
+		formatString: 0.0
+		displayFolder: Cliente
+
+	measure 'Nota de todos' = ```
+			VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+			RETURN ROUND(CALCULATE(AVERAGE(Notas[Nota]), ALL(Clientes), Notas[Dia] >= h - 365), 2) + 0
+			```
+		formatString: 0.0
+		displayFolder: Cliente
+
+	measure 'Promedio de todos' = ```
+			CALCULATE([Nota de todos], ALL(Calificaciones), Aspectos[Aspecto] = "General")
+			```
+		formatString: 0.0
+		displayFolder: Cliente
+
+	measure 'Calificación de la visita' = ```
+			AVERAGE(Calificaciones[general])
+			```
+		formatString: 0.0
+		displayFolder: Cliente
+
+	measure 'Promedio en la línea' = ```
+			IF(NOT ISBLANK([Calificación de la visita]), [Promedio de todos])
+			```
+		formatString: 0.0
+		displayFolder: Cliente
+
+	measure 'Visitas del mes' = ```
+			VAR i = MIN(Meses[Mes])
+			VAR f = MAX(Meses[MesFin])
+			RETURN CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "VISITA", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Canjes del mes' = ```
+			VAR i = MIN(Meses[Mes])
+			VAR f = MAX(Meses[MesFin])
+			RETURN CALCULATE(COUNTROWS(Movimientos), Movimientos[tipo] = "CANJE", Movimientos[Dia] >= i, Movimientos[Dia] <= f) + 0
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Platos marcados' = ```
+			COUNTROWS(Platos)
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Ritmo' = ```
+			VAR dias = CALCULATETABLE(VALUES(Movimientos[Dia]), Movimientos[tipo] = "VISITA")
+			VAR huecos = FILTER(ADDCOLUMNS(dias, "h", VAR x = Movimientos[Dia] VAR a = MAXX(FILTER(dias, Movimientos[Dia] < x), Movimientos[Dia]) RETURN IF(NOT ISBLANK(a), INT(x) - INT(a))), NOT ISBLANK([h]))
+			RETURN IF(HASONEVALUE(Clientes[id]) && COUNTROWS(huecos) >= 2, MAX(1, ROUND(MEDIANX(huecos, [h]), 0)))
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Sin venir' = ```
+			VAR u = CALCULATE(MAX(Movimientos[Dia]), Movimientos[tipo] = "VISITA")
+			RETURN IF(NOT ISBLANK(u), INT(COALESCE(MAX(Info[Hoy]), TODAY())) - INT(u))
+			```
+		formatString: 0
+		displayFolder: Cliente
+
+	measure 'Estado' = ```
+			VAR r = [Ritmo]
+			VAR s = [Sin venir]
+			RETURN SWITCH(TRUE(), NOT HASONEVALUE(Clientes[id]), "Elige un cliente", ISBLANK(s), "Aún no ha venido",
+			    ISBLANK(r), IF(s <= 30, "Cliente nuevo", "Inactivo"),
+			    s <= MAX(ROUND(r * 1.5, 0), 7), "Al día", s <= MAX(r * 3, 30), "Se está enfriando", "Inactivo")
+			```
+		displayFolder: Cliente
+
+	measure 'Color estado' = ```
+			SWITCH([Estado], "Al día", "#4ADE80", "Se está enfriando", "#F59E0B", "Inactivo", "#F87171", "#FFFFFF")
+			```
+		displayFolder: Colores
+
+	measure 'Detalle del estado' = ```
+			VAR r = [Ritmo]
+			VAR s = [Sin venir]
+			VAR cada = IF(r = 1, "a diario", "cada " & r & " días")
+			VAR lleva = "lleva " & s & IF(s = 1, " día", " días") & " sin venir."
+			RETURN SWITCH([Estado], "Elige un cliente", "Usa la lista de arriba para ver su ficha.",
+			    "Aún no ha venido", "Se registró, pero todavía no tiene visitas.",
+			    "Cliente nuevo", [Veces que ha venido] & IF([Veces que ha venido] = 1, " visita", " visitas") & " · la última fue " & SWITCH(s, 0, "hoy", 1, "ayer", "hace " & s & " días") & ".",
+			    "Al día", "Suele venir " & cada & " · la última visita fue " & SWITCH(s, 0, "hoy", 1, "ayer", "hace " & s & " días") & ".",
+			    IF(ISBLANK(r), "Lleva " & s & " días sin venir.", "Suele venir " & cada & " y " & lleva))
+			```
+		displayFolder: Cliente
+
+	measure 'Suele venir' = ```
+			IF(ISBLANK([Ritmo]), IF([Veces que ha venido] < 3, "Se calcula desde la 3.ª visita", "Sin un patrón fijo"), IF([Ritmo] = 1, "A diario", "Cada " & [Ritmo] & " días"))
+			```
+		displayFolder: Cliente
+
+	measure 'Día favorito' = ```
+			VAR n = [Veces que ha venido]
+			VAR t = ADDCOLUMNS(ALL(DiasSemana), "n", [Veces que ha venido])
+			VAR mx = MAXX(t, [n])
+			VAR k = MINX(FILTER(t, [n] = mx), DiasSemana[DiaSemana])
+			RETURN IF(NOT HASONEVALUE(Clientes[id]), "–", IF(n < 3, "Se calcula desde la 3.ª visita", IF(mx >= 2 && mx / n >= 0.3, LOOKUPVALUE(DiasSemana[Día largo], DiasSemana[DiaSemana], k) & " (" & mx & " de " & n & " visitas)", "Sin un patrón fijo")))
+			```
+		displayFolder: Cliente
+
+	measure 'Hora favorita' = ```
+			VAR n = [Veces que ha venido]
+			VAR t = ADDCOLUMNS(ALL(Horas), "n", [Veces que ha venido])
+			VAR mx = MAXX(t, [n])
+			VAR k = MINX(FILTER(t, [n] = mx), Horas[Hora])
+			RETURN IF(NOT HASONEVALUE(Clientes[id]), "–", IF(n < 3, "Se calcula desde la 3.ª visita", IF(mx >= 2 && mx / n >= 0.25, LOOKUPVALUE(Horas[Hora del día], Horas[Hora], k) & " (" & mx & " de " & n & " visitas)", "Sin un patrón fijo")))
+			```
+		displayFolder: Cliente
+
+	measure 'Detalle visitas' = ```
+			VAR a = CALCULATE(MIN(Movimientos[Dia]), Movimientos[tipo] = "VISITA")
+			VAR b = CALCULATE(MAX(Movimientos[Dia]), Movimientos[tipo] = "VISITA")
+			RETURN IF(ISBLANK(a), "Aún no ha venido", "Primera: " & FORMAT(a, "d mmm yyyy", "es-CO") & " · Última: " & FORMAT(b, "d mmm yyyy", "es-CO"))
+			```
+		displayFolder: Cliente
+
+	measure 'Detalle canjes' = ```
+			VAR b = CALCULATE(MAX(Movimientos[Dia]), Movimientos[tipo] = "CANJE")
+			RETURN IF(ISBLANK(b), "Aún no ha canjeado", "Último: " & FORMAT(b, "d mmm yyyy", "es-CO"))
+			```
+		displayFolder: Cliente
+
+	measure 'Detalle tarjeta' = ```
+			VAR p = SELECTEDVALUE(Clientes[puntos])
+			RETURN IF(NOT HASONEVALUE(Clientes[id]), " ", IF(SELECTEDVALUE(Clientes[vip]) = "SI", SELECTEDVALUE(Clientes[visitas_vip]) + 0 & " visitas VIP", IF(SELECTEDVALUE(Clientes[premio_listo]) = "SI", "¡Premio listo para canjear!", IF(10 - p = 1, "le falta 1 visita", "le faltan " & 10 - p & " visitas"))))
+			```
+		displayFolder: Cliente
+
+	measure 'Detalle calificación' = ```
+			VAR n = CALCULATE(COUNTROWS(Notas), Aspectos[Aspecto] = "General") + 0
+			VAR s = CALCULATE(COUNTROWS(Calificaciones), Calificaciones[estado] = "No calificó") + 0
+			RETURN IF(n = 0, "sin calificaciones", n & IF(n = 1, " calificación", " calificaciones")) & IF(s > 0, " · " & s & " sin calificar", "")
+			```
+		displayFolder: Cliente
+
+	measure 'Texto referidos' = ```
+			VAR por = SELECTEDVALUE(Clientes[referido_por_id])
+			RETURN IF(HASONEVALUE(Clientes[id]), IF(ISBLANK(por), "No llegó referido por nadie.", "Lo refirió " & COALESCE(LOOKUPVALUE(Clientes[nombre], Clientes[id], por), "(cliente eliminado)") & ".") & " Código " & SELECTEDVALUE(Clientes[codigo_ref], "–") & " · ha compartido " & SUM(Clientes[veces_compartio]) & " veces · ha referido a " & COUNTROWS(Referidos) + 0 & ".", " ")
+			```
+		displayFolder: Cliente
+
+	column 'Oculta'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Oculta]
+
+	partition 'Medidas' = calculated
+		mode: import
+		source = ```
+			ROW("Oculta", 1)
+			```

@@ -1,0 +1,72 @@
+/// A = periodo actual, B = anterior con los mismos días transcurridos
+table Comparaciones
+	lineageTag: 24a73a14-de41-4461-be13-45b1415eb7a6
+
+	column Comparar
+		dataType: string
+		lineageTag: 098dcc6f-a652-41c8-9512-337a683ed4f2
+		summarizeBy: none
+		sourceColumn: [Comparar]
+		sortByColumn: Orden
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3a9a43e8-8856-41bf-b8ef-e434fb12d100
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+	column AIni
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: b0eae9ea-368a-4112-84e3-712bab4041b3
+		summarizeBy: none
+		sourceColumn: [AIni]
+
+	column AFin
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 635ea358-25d5-4061-bc3a-79e1bcb43c2d
+		summarizeBy: none
+		sourceColumn: [AFin]
+
+	column BIni
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 7ddcec15-d386-4372-bd25-edd198b4078f
+		summarizeBy: none
+		sourceColumn: [BIni]
+
+	column BFin
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 239c6c76-e543-4ef6-8ffb-cc2ba9e82e9d
+		summarizeBy: none
+		sourceColumn: [BFin]
+
+	column BFinPedido
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 57050aca-4c84-48d4-97e9-26b5bedd4950
+		summarizeBy: none
+		sourceColumn: [BFinPedido]
+
+	partition Comparaciones = calculated
+		mode: import
+		source =
+				VAR h = COALESCE(MAX(Info[Hoy]), TODAY())
+				VAR lunes = h - WEEKDAY(h, 3)
+				VAR mes = DATE(YEAR(h), MONTH(h), 1)
+				VAR base = UNION(
+				    ROW("Comparar", "Esta semana vs la pasada", "Orden", 1, "AIni", lunes, "BIni", lunes - 7, "BFinPedido", lunes - 1),
+				    ROW("Comparar", "Este mes vs el pasado", "Orden", 2, "AIni", mes, "BIni", EOMONTH(h, -2) + 1, "BFinPedido", EOMONTH(h, -1)),
+				    ROW("Comparar", "Este mes vs el del año pasado", "Orden", 3, "AIni", mes, "BIni", EOMONTH(h, -13) + 1, "BFinPedido", EOMONTH(h, -12))
+				)
+				RETURN ADDCOLUMNS(base, "AFin", h, "BFin", MIN([BFinPedido], [BIni] + (h - [AIni])))
+

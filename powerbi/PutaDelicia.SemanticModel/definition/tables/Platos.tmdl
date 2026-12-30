@@ -1,0 +1,42 @@
+/// Lo que comió cada cliente
+table Platos
+	lineageTag: 4b6eb01d-def8-42a6-bb34-85a72d38f9a3
+
+	column fecha
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 82db275a-a02f-4636-bc0f-f40115733e1d
+		summarizeBy: none
+		sourceColumn: fecha
+
+	column id
+		dataType: string
+		lineageTag: ae9ca59a-d672-4a0f-b8ca-84a771e5d224
+		summarizeBy: none
+		sourceColumn: id
+
+	column plato
+		dataType: string
+		lineageTag: 3db55fbe-4b4b-4835-ae78-f74247a1945e
+		summarizeBy: none
+		sourceColumn: plato
+
+	column Dia
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 7754068a-6fda-49ed-804c-07ce4a663688
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Platos = m
+		mode: import
+		source =
+				let
+				    Datos = LeerTabla("platos"),
+				    Tipos = Table.TransformColumnTypes(Datos, {{"fecha", type datetime}, {"id", type text}, {"plato", type text}}, "en-US"),
+				    Dia = Table.AddColumn(Tipos, "Dia", each if [fecha] = null then null else Date.From([fecha]), type date)
+				in
+				    Dia
+

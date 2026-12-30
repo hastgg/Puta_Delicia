@@ -1,0 +1,22 @@
+table Estrellas
+	lineageTag: 9f3998d3-5091-42f0-8563-fb6fb1ca2b05
+
+	column Estrella
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c5a901c7-78af-45aa-bafa-9e932cd6d6af
+		summarizeBy: none
+		sourceColumn: [Estrella]
+
+	column Estrellas
+		dataType: string
+		lineageTag: b83dc642-0b65-4c5e-bbfd-b1acbafa2a35
+		summarizeBy: none
+		sourceColumn: [Estrellas]
+		sortByColumn: Estrella
+
+	partition Estrellas = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(1, 5), "Estrella", [Value], "Estrellas", [Value] & " ★")
+

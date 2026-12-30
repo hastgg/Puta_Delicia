@@ -1,0 +1,29 @@
+/// Fecha y hora de Bogotá al actualizar
+table Info
+	lineageTag: 8d3ef7c8-5871-4e23-9588-616da9fb1734
+
+	column Hoy
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: d6f8c64c-8dec-4bf7-b085-a028f7acf724
+		summarizeBy: none
+		sourceColumn: Hoy
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Actualizado
+		dataType: dateTime
+		formatString: d/mm/yyyy h:nn AM/PM
+		lineageTag: 62cd4239-a074-43d9-b52c-a8df7ec790a5
+		summarizeBy: none
+		sourceColumn: Actualizado
+
+	partition Info = m
+		mode: import
+		source =
+				let
+				    Ahora = DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), -5)),
+				    Tabla = #table(type table [Hoy = date, Actualizado = datetime], {{Date.From(Ahora), Ahora}})
+				in
+				    Tabla
+
